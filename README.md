@@ -15,7 +15,7 @@ It installs as a DSH plugin and provides an **Academic Harness** preset. Its too
 Academic Harness requires **Linux** and **DeepSeek Harness >=0.2.1-rc.5 <0.3.0**. It is a Linux-only plugin: the npm package declares `"os": ["linux"]`, and Windows and macOS are not supported. See [installation requirements](docs/INSTALL.md#requirements) for validated versions and optional runtimes.
 
 ```sh
-npm install -g @deepseek-ai/dsh@0.2.2-rc.1
+npm install -g @deepseek-ai/dsh@0.2.2-rc.5
 dsh web
 ```
 

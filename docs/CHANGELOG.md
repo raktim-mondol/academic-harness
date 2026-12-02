@@ -2,6 +2,13 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.54.2
+
+Academic Harness now treats DeepSeek Harness `0.2.2-rc.5` as the validated host. `engines.dsh` stays `>=0.2.1-rc.5 <0.3.0`.
+
+- **Host pin.** `verify.yml`, the install instructions, and the compatibility table follow the CLI that npm tags `latest` and `next`. The approval contract (`tools/pre-execute` ask, `ctx.get('approval')`, and the four approval outcomes) still matches that CLI. `ah-dsh-tools` and `ah-dsh-mcp-client` stay on the aliased 0.2.1-rc.5 line.
+- **Companion profile plugins must match the CLI.** `@deepseek-ai/dsh-hook-protocol`, `dsh-hooks-claude-code`, `dsh-subagent-claude-code`, `dsh-tool-subagent`, and `dsh-working-directory` at `0.2.2-rc.1` are refused by `dsh 0.2.2-rc.5`. Working-directory never starts, and the eight services that wait on it stay pending. Install those packages at `0.2.2-rc.5`. Do not grant the exact-version exemption.
+
 ## 0.54.1
 
 The note under a selected chatbox task sits on the chat box.

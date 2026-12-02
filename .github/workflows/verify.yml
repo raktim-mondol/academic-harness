@@ -111,7 +111,7 @@ jobs:
       # web-app override once sent npm into a peer-resolution loop that OOM'd
       # the runner (~1h, exit 134).
       - name: Install the dsh CLI
-        run: npm install -g @deepseek-ai/dsh@0.2.2-rc.1
+        run: npm install -g @deepseek-ai/dsh@0.2.2-rc.5
 
       # The approval and trust code asks through the host approval service and
       # a `tools/pre-execute` ask. The plugin's fake-host tests cannot see the

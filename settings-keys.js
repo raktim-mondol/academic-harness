@@ -27,7 +27,7 @@
  * reaches the browser. The host reports, beside the redacted value, a
  * `secrets: [{ path, set }]` sidecar, and the settings page reads "configured"
  * from that (client/ApiKeysSection.jsx) instead of from the value. Both host
- * lines this plugin supports (0.2.1-rc.5 and 0.2.2-rc.1) return the sidecar.
+ * lines this plugin supports (0.2.1-rc.5 through 0.2.2-rc.5) return the sidecar.
  * This plugin reads the live Config reference in-process (readSection), which
  * redaction does not touch, so tools still see the stored key.
  * Emails, model ids, endpoint URLs and the other preferences stay plain: they
