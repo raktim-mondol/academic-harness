@@ -177,8 +177,12 @@ for (const marker of ['journal_search', 'paper_get', 'paper_context', 'openalex_
   check(searchRoutingSource.includes(marker), `search-routing.mmd missing ${marker}`)
 }
 const capabilityMapSource = readFileSync(join(root, 'docs/diagrams/capability-map.mmd'), 'utf8')
-for (const marker of ['paper_get', 'paper_context', 'deep_review', '790 skills']) {
+for (const marker of ['paper_get', 'paper_context', 'deep_review', 'scientific-literature', 'bestpaper-writing', 'sciwrite', '794 skills']) {
   check(capabilityMapSource.includes(marker), `capability-map.mmd missing ${marker}`)
+}
+const skillsMapSource = readFileSync(join(root, 'docs/diagrams/skills-map.mmd'), 'utf8')
+for (const marker of ['794 skills', 'Best-Paper-Writing-Skill', 'sciwrite', 'literature']) {
+  check(skillsMapSource.includes(marker), `skills-map.mmd missing ${marker}`)
 }
 
 const settingsSource = readFileSync(join(root, 'settings-keys.js'), 'utf8')
