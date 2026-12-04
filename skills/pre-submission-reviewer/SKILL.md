@@ -51,6 +51,7 @@ should block submission until addressed.
 ## Routing in Academic Harness
 
 - Use this for a five-dimension self-audit in the days before submission.
+- For a writing-quality pass on clutter, voice, paragraph structure, terminology, number consistency, or the abstract's rhetorical moves, load `sciwrite`. This skill still owns the submission audit.
 - For a full simulated referee report, delegate `peer-reviewer`; for deep statistical issues, use `statistical-reviewer`/`stat_audit`; for citation support, use `citation-checker` plus PaperMemory `quote_check`/`trace`.
 - Inside `ah.yaml`, the engine's `ah_check`/`ah_audit` and `ah_review` are authoritative; use this as a supplementary pre-submission pass, not a replacement.
 

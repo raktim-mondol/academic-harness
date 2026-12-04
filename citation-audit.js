@@ -19,6 +19,26 @@ const UNVERIFIED_CODES = [
   'no_doi', 'crossref_unavailable', 'integrity_unknown', 'not_checked',
   'title_uncomparable', 'venue_uncomparable', 'first_author_uncomparable',
 ]
+// Existence tier for a citation audit. Major: the cited work is missing, retracted,
+// or not the paper named. Minor: the same work, with venue, year, or version drift.
+// Keep scripts/classify_citation.py in skills/scientific-literature in step with these sets.
+const MAJOR_CODES = new Set([
+  'doi_not_registered', 'invalid_doi', 'title_mismatch', 'first_author_mismatch', 'retracted',
+])
+const MINOR_CODES = new Set([
+  'venue_mismatch', 'year_mismatch', 'corrected', 'missing_field', 'duplicate',
+  'expression_of_concern', 'style_issue', 'uncited',
+])
+
+/** major | minor | unverified | no_issue. Not a claim-support verdict. */
+export function citationTier(findings) {
+  const codes = (findings || []).map((finding) => finding.code)
+  if (codes.some((code) => MAJOR_CODES.has(code))) return 'major'
+  if (codes.some((code) => MINOR_CODES.has(code))) return 'minor'
+  if (codes.length === 0) return 'no_issue'
+  if (codes.some((code) => UNVERIFIED_CODES.includes(code))) return 'unverified'
+  return 'unverified'
+}
 
 function recordYear(record) {
   return Number(record.issued?.['date-parts']?.[0]?.[0]) || null
@@ -179,6 +199,7 @@ export async function auditReferences(records, deps) {
       key,
       doi: doi || null,
       status: top >= 3 ? 'problem' : top === 2 ? 'review' : (unverified || !checked ? 'unverified' : 'no_issues_found'),
+      tier: citationTier(findings),
       findings,
     })
   }
@@ -190,6 +211,7 @@ export async function auditReferences(records, deps) {
     network_checked: networkChecked,
     caveats: [
       'The audit checks that references exist and match their records; it does not check that a reference supports the claim it is cited for.',
+      'tier is major (missing, wrong, or retracted work), minor (same work, metadata or version drift), unverified, or no_issue. A minor tier is not claim support. Claim support needs an open-access or uploaded full text; a paywalled or abstract-only source stays inconclusive.',
       'no_issues_found means these checks found nothing, not that the reference is correct or appropriate.',
       'unverified means a check could not run (no DOI, lookup failed, over the cap, or a title/venue/author that cannot be compared lexically); it is not a pass.',
     ],

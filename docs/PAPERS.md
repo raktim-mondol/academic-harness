@@ -36,9 +36,11 @@ These tools answer different questions:
 4. CORE repository downloads,
 5. arXiv when the DOI is a `10.48550/arXiv.*` DOI.
 
-An `arxiv_id` or a direct `url` also works, and a direct URL is tried first. Without `UNPAYWALL_EMAIL` the other fallbacks still run, so the email is recommended but not required; the tool never invents one.
+An `arxiv_id`, a `pmid`, a `pmcid`, or a direct PDF `url` also works. A PMID or PMCID is resolved to a DOI or arXiv id before the cascade. A direct URL is tried first and must be the PDF itself, not a publisher HTML page. Without `UNPAYWALL_EMAIL` the other fallbacks still run, so the email is recommended but not required; the tool never invents one.
 
-When no open-access PDF is found, it returns a plain **"paywalled"** result listing every source tried (with the landing-page URL) rather than an error — the agent is steered to report that honestly instead of inferring the paper's content from a search snippet.
+When no open-access PDF is found, it returns `paywalled: true` and lists every source tried (with the landing-page URL). That is a report, not an error. The agent tells the user and does not open a login page or infer the paper from a snippet.
+
+`scientific-literature` is the workflow around this tool: `scripts/plan_fetch.py` chooses download, search, or refuse before any browsing; `citation` `action=audit` reports a `tier` of major, minor, unverified, or no_issue; a claim is read only when the full text is open-access or uploaded. `scripts/check_curation.py` checks a measurement table against the source text the curator named.
 
 The response is checked against the PDF magic bytes before being saved, so a login/CAPTCHA page returned instead of the real file surfaces as a clear error rather than a corrupt "PDF."
 

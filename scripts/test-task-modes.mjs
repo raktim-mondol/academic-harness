@@ -5,10 +5,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { makeWorkspace } from './helpers/test-workspace.mjs'
 import { TASK_MODES, TASK_EFFORTS, TASK_COMMAND, REVIEW_TOKEN, PAPERS_TOKEN, REFERENCES_TOKEN, WRITE_TOKEN, ANALYZE_TOKEN, HYPOTHESES_TOKEN, validateTaskRequest, taskCommandLine } from '../task-modes.js'
-import { apply, referencePromptParts, revisionPaths, reviewPromptParts, slugAndBody, submitAcademicTask, executeTaskTool } from '../academic-task.js'
+import { apply, referencePromptParts, resolveReferencePrompt, resolveReviewPrompt, resolveReviewToolPath, resolveRevisionPrompt, resolveWorkspaceQuestion, revisionPaths, reviewPromptParts, slugAndBody, submitAcademicTask, executeTaskTool } from '../academic-task.js'
 import { runAsJob } from '../job-runner.js'
 import { createTaskModeStore } from '../client/task-mode-store.js'
-import { TaskCommandReceipt, TaskRunNotice, TaskSelectorView, TaskSelectorStatus, taskReceiptFromCommand } from '../client/task-selector.js'
+import { displayPrompt, TaskCommandReceipt, TaskRunNotice, TaskSelectorView, TaskSelectorStatus, taskReceiptFromCommand } from '../client/task-selector.js'
 import { applyTaskModes, taskRequestId } from '../client/task-modes.js'
 import { startRun, readQuery, assertGospel } from '../deep-research-store.js'
 
@@ -73,7 +73,11 @@ try {
     assert.throws(() => revisionPaths('only.tex'), /two manuscript/u)
     const named = slugAndBody('sleep-study\nDoes sleep help?\n', { empty: 'enter a research goal first', prefix: 'hypotheses' })
     assert.deepEqual(named, { slug: 'sleep-study', body: 'Does sleep help?' })
-    for (const bad of [null, [], request('../escape'), request(undefined, { version: 2 }), request(undefined, { task: 'not_a_task' }), request(undefined, { prompt: ' ' }), request(undefined, { task: 'deep_review', prompt: ' ' }), request(undefined, { task: 'find_papers', prompt: ' ' }), request(undefined, { task: 'check_references', prompt: ' ' }), request(undefined, { task: 'write_revise', prompt: ' ' }), request(undefined, { task: 'analyze_data', prompt: ' ' }), request(undefined, { task: 'generate_hypotheses', prompt: ' ' }), request(undefined, { options: { effort: 'maximum' } }), request(undefined, { options: { confirm_effort: true } }), { ...request(), run: true }]) {
+    for (const task of ['deep_research', 'deep_review', 'find_papers', 'check_references', 'write_revise', 'analyze_data', 'generate_hypotheses']) {
+      const blank = request(`${task}_blank_123456789`, { task, prompt: ' ' })
+      assert.equal(validateTaskRequest(blank).prompt, ' ', `${task} keeps a blank draft for workspace discovery`)
+    }
+    for (const bad of [null, [], request('../escape'), request(undefined, { version: 2 }), request(undefined, { task: 'not_a_task' }), request(undefined, { prompt: 12 }), request(undefined, { options: { effort: 'maximum' } }), request(undefined, { options: { confirm_effort: true } }), { ...request(), run: true }]) {
       assert.throws(() => validateTaskRequest(bad))
     }
   })
@@ -157,6 +161,35 @@ try {
       console.log(`ok deep review ${modern ? '0.2.2 batch' : '0.2.1 invocation'} submits one review`)
     }
     const ctx = host()
+    const sentence = 'review this conference paper and save the report in mardown so that i can address them later.'
+    const proseWorkspace = makeWorkspace('ah-review-prose-')
+    assert.throws(() => resolveReviewPrompt(proseWorkspace.cwd, sentence), /did not find a manuscript/u)
+    proseWorkspace.write('README.md', '# notes')
+    proseWorkspace.write('docs/methodology_val_test_leakage.md', 'method')
+    proseWorkspace.write('full_paper/main.tex', '\\documentclass{article}')
+    proseWorkspace.write('full_paper/main.pdf', '%PDF-1.4 full')
+    proseWorkspace.write('conference_paper/main.tex', '\\documentclass{article}')
+    proseWorkspace.write('conference_paper/main.pdf', '%PDF-1.4 conference')
+    proseWorkspace.write('conference_paper/README.md', '# conference')
+    proseWorkspace.write('node_modules/readme.md', '# dependency')
+    assert.throws(() => resolveReviewPrompt(proseWorkspace.cwd, sentence), (error) => {
+      assert.match(error.message, /Which manuscript/u)
+      assert.match(error.message, /1\. conference_paper/u)
+      assert.match(error.message, /2\. full_paper/u)
+      assert.match(error.message, /conference_paper\/main\.pdf/u)
+      assert.match(error.message, /full_paper\/main\.tex/u)
+      assert.doesNotMatch(error.message, /README/u)
+      assert.doesNotMatch(error.message, /methodology/u)
+      return true
+    })
+    assert.deepEqual(resolveReviewPrompt(proseWorkspace.cwd, '1 pdf'), { path: 'conference_paper/main.pdf', focus: '' })
+    assert.deepEqual(resolveReviewPrompt(proseWorkspace.cwd, '2 tex'), { path: 'full_paper/main.tex', focus: '' })
+    assert.equal(resolveReviewToolPath(proseWorkspace.cwd, 'review', 'conference pdf'), 'conference_paper/main.pdf')
+    const one = makeWorkspace('ah-review-one-')
+    one.write('paper/main.tex', '\\documentclass{article}')
+    assert.deepEqual(resolveReviewPrompt(one.cwd, sentence), { path: 'paper/main.tex', focus: sentence })
+    one.cleanup()
+    proseWorkspace.cleanup()
     const missing = submitAcademicTask(ctx, invoke(request('review_missing_123456', { task: 'deep_review', prompt: 'paper/missing.tex', options: { effort: 'auto' } })))
     assert.equal(missing.kind, 'error')
     assert.match(missing.text, /file not found/u)
@@ -246,9 +279,14 @@ try {
     const missing = submitAcademicTask(ctx, invoke(request('refs_missing_1234567', { task: 'check_references', prompt: 'missing.bib', options: { effort: 'auto' } })))
     assert.match(missing.text, /file not found/u)
     assert.equal(ctx.records.length, 0)
-    const manuscriptOnly = submitAcademicTask(ctx, invoke(request('refs_tex_1234567890', { task: 'check_references', prompt: 'paper/main.tex' })))
-    assert.match(manuscriptOnly.text, /bibliography path/u)
+    const manuscriptHost = host()
+    const manuscriptOnly = submitAcademicTask(manuscriptHost, invoke(request('refs_tex_1234567890', { task: 'check_references', prompt: 'paper/main.tex' })))
+    assert.equal(manuscriptOnly.kind, 'success')
+    assert.match(manuscriptOnly.text, /Bibliography: refs\.bib/u)
     assert.equal(ctx.records.length, 0)
+    assert.equal((await manuscriptHost.records[0].hooks.done).status, 'completed')
+    assert.deepEqual(manuscriptHost.calls[0].args, { action: 'audit', path: 'refs.bib', manuscript: 'paper/main.tex', max_audit: 25 })
+    assert.equal(taskRecords().find((record) => record.request.request_id === 'refs_tex_1234567890').request.prompt, 'paper/main.tex')
     const auto = request('refs_auto_1234567890', { task: 'check_references', prompt: 'refs.bib', options: { effort: 'auto' } })
     assert.equal(submitAcademicTask(ctx, invoke(auto)).kind, 'success')
     assert.equal((await ctx.records[0].hooks.done).status, 'completed')
@@ -492,11 +530,14 @@ try {
     assert.match(runNotice, /A question/u)
     assert.match(runNotice, /deep-research-abc/u)
     assert.match(runNotice, /Background tasks/u)
-    assert.equal(renderToStaticMarkup(createElement(TaskRunNotice, {
-      useTaskMode: (fn) => fn({ lastTask: { prompt: 'A question', effort: 'low' }, inTranscript: true }),
+    assert.match(runNotice, /×/u, 'the start receipt can be closed')
+    const stayed = renderToStaticMarkup(createElement(TaskRunNotice, {
+      useTaskMode: (fn) => fn({ lastTask: { prompt: 'A question', effort: 'low', jobId: 'deep-research-abc' }, inTranscript: true }),
       dismiss() {},
-      t: (key) => key,
-    })), '', 'the dock copy leaves once the same receipt is in the transcript')
+      t: (key) => key === 'started' ? 'Deep Research started' : key,
+    }))
+    assert.match(stayed, /Deep Research started/u, 'the receipt stays until the user closes it')
+    assert.match(stayed, /×/u)
     const commandNode = {
       args: ` ${JSON.stringify({ task: 'deep_research', prompt: 'deep learning and dbt and breast cancer', options: { effort: 'low' } })}`,
       outcome: { kind: 'success', text: 'Deep Research — recorded task status: running.\nJob: deep-research-cff44088c22b46d9\nTask: ledger.json\nResearch run: dr-0009\nFollow progress and stop live work in Background jobs.' },
@@ -504,18 +545,24 @@ try {
     assert.deepEqual(taskReceiptFromCommand(commandNode), {
       task: 'deep_research', prompt: 'deep learning and dbt and breast cancer', effort: 'low', jobId: 'deep-research-cff44088c22b46d9', runId: 'dr-0009',
     })
-    const transcript = renderToStaticMarkup(createElement(TaskCommandReceipt, {
-      node: commandNode,
-      t: (key) => key === 'started' ? 'Deep Research started' : key === 'backgroundHint' ? 'Follow live status in Background tasks' : key === 'effort.low' ? 'Low' : key,
+    assert.equal(renderToStaticMarkup(createElement(TaskCommandReceipt, { node: commandNode })), '', 'a started task does not draw a second card in the chat')
+    const errorReceipt = renderToStaticMarkup(createElement(TaskCommandReceipt, { node: { outcome: { kind: 'error', text: 'Enter a bibliography path first.' } } }))
+    assert.match(errorReceipt, /Enter a bibliography path first/u)
+    assert.ok(!errorReceipt.includes('×'))
+    const discoveredNode = {
+      args: ` ${JSON.stringify({ task: 'check_references', prompt: '', options: { effort: 'auto' } })}`,
+      outcome: { kind: 'success', text: 'Check References — recorded task status: accepted.\nJob: job-9\nTask: t.json\nBibliography: refs.bib\nFollow progress.' },
+    }
+    assert.equal(displayPrompt('', discoveredNode.outcome.text), 'refs.bib')
+    assert.equal(displayPrompt('typed question', discoveredNode.outcome.text), 'typed question')
+    assert.equal(renderToStaticMarkup(createElement(TaskCommandReceipt, { node: discoveredNode })), '')
+    const bibNotice = renderToStaticMarkup(createElement(TaskRunNotice, {
+      useTaskMode: (fn) => fn({ lastTask: { task: 'check_references', prompt: displayPrompt('', discoveredNode.outcome.text), effort: 'low' } }),
+      dismiss() {},
+      t: (key) => key,
     }))
-    assert.match(transcript, /data-ah-task-transcript/u)
-    assert.match(transcript, /align-self:center/u, 'the transcript receipt sits on the chat column')
-    assert.match(transcript, /--dsh-composer-card-max-width/u)
-    assert.match(transcript, /Deep Research started/u)
-    assert.match(transcript, /deep learning and dbt and breast cancer/u)
-    assert.match(transcript, /Low · dr-0009 · deep-research-cff44088c22b46d9/u)
-    assert.match(transcript, /Follow live status in Background tasks/u)
-    assert.ok(!transcript.includes('×'), 'a transcript receipt is history, not a dismissible toast')
+    assert.match(bibNotice, /refs\.bib/u)
+    assert.match(bibNotice, /×/u)
     assert.ok(!html.includes('Multi-step research'), 'long guidance is not rendered in the compact toolbar')
     assert.ok(!html.includes('costNotice'), 'long guidance is not rendered in the compact toolbar')
     assert.deepEqual(TASK_EFFORTS, ['auto', 'low', 'medium', 'high'])
@@ -587,8 +634,7 @@ try {
     assert.equal(face.hooks.taskMode.getSnapshot().lastTask.prompt, 'question', 'the accepted run leaves an immediate receipt')
     assert.equal(face.hooks.taskMode.getSnapshot().lastTask.effort, 'high', 'the receipt preserves the effort actually used')
     assert.deepEqual(revealed, ['one'], 'acceptance opens the transcript without another user message')
-    entries.find((entry) => entry.key === TASK_COMMAND).inject('one').markInTranscript()
-    assert.equal(face.hooks.taskMode.getSnapshot().inTranscript, true)
+    assert.equal(entries.find((entry) => entry.key === TASK_COMMAND).inject('one').markInTranscript, undefined, 'the chat row does not retire the composer card')
     face.selectTask()
     assert.equal(one.claim, undefined)
     face.selectTask('deep_review')
@@ -614,6 +660,260 @@ try {
     for (const dispose of disposers.reverse()) dispose?.()
     assert.equal(sources.length, 0)
     count++; console.log('ok production composer wiring: selection, retry, effort, isolation, attachment refusal, disposal')
+  }
+  {
+    const sent = []
+    const scoped = new Map()
+    const sources = []
+    const entries = []
+    const emptyCtx = {
+      locale: { register: () => () => {}, bind: () => (key) => key },
+      effect: (fn) => fn(),
+      slots: { inject: (_name, fn) => fn(), register: (options) => { entries.push(options); return () => {} } },
+      inputTriggers: { registerSource: (source) => { sources.push(source); return () => {} } },
+      sessions: { scope: (id) => scoped.get(id), binding: () => ({ session: { acceptPrompt() {} } }) },
+      conversation: { input: { for: (actx) => actx.input } },
+      remote: { commands: {
+        list: async () => ({ ok: true, value: [{ name: TASK_COMMAND }] }),
+        execute: async (_id, line) => {
+          sent.push(line)
+          return { ok: true, value: { result: { kind: 'success', text: 'Check References — recorded task status: accepted.\nJob: job-1\nTask: t.json\nBibliography: refs.bib\nFollow progress.' } } }
+        },
+      } },
+    }
+    const draft = { phase: 'plain', draft: '', draftRev: 1 }
+    scoped.set('one', {
+      input: { state: { getSnapshot: () => draft }, focus() {} },
+      effect: (fn) => fn(),
+      bail() { return false },
+    })
+    applyTaskModes(emptyCtx)
+    await Promise.resolve()
+    const claim = (await sources[0].matchEnter({ sessionId: 'one' }, '/references', null, {})).claim
+    assert.equal((await claim.submit('')).kind, 'success')
+    assert.match(sent[0], /"prompt":""/u)
+    assert.equal(entries[0].inject('one').hooks.taskMode.getSnapshot().lastTask.prompt, 'refs.bib')
+    count++; console.log('ok an empty Check References draft is sent and the receipt shows the bibliography')
+  }
+  {
+    const discovered = makeWorkspace('ah-task-discover-')
+    const quiet = makeWorkspace('ah-task-discover-empty-')
+    const several = makeWorkspace('ah-task-discover-many-')
+    const agentFor = (home, id) => ({ id, session: { header: { cwd: home.cwd } } })
+    try {
+      discovered.write('refs.bib', '@article{a, title={A}}\n')
+      discovered.write('paper/main.tex', '\\title{Sleep and Memory}\n')
+      const one = agentFor(discovered, 'discover-one')
+      const emptyRefs = host()
+      const refs = submitAcademicTask(emptyRefs, invoke(request('discover_refs_123456', { task: 'check_references', prompt: '', options: { effort: 'auto' } }), one))
+      assert.equal(refs.kind, 'success')
+      assert.match(refs.text, /Bibliography: refs\.bib/u)
+      assert.equal((await emptyRefs.records[0].hooks.done).status, 'completed')
+      assert.equal(emptyRefs.calls[0].args.path, 'refs.bib')
+      assert.equal(emptyRefs.calls[0].args.manuscript, undefined)
+      const review = submitAcademicTask(host(), invoke(request('discover_review_1234', { task: 'deep_review', prompt: '' }), one))
+      assert.equal(review.kind, 'success')
+      assert.match(review.text, /Manuscript: paper\/main\.tex/u)
+      assert.deepEqual(resolveReviewPrompt(discovered.cwd, ''), { path: 'paper/main.tex', focus: '' })
+      const papers = host()
+      const found = submitAcademicTask(papers, invoke(request('discover_papers_1234', { task: 'find_papers', prompt: '' }), one))
+      assert.equal(found.kind, 'success')
+      assert.match(found.text, /Question: Sleep and Memory/u)
+      assert.equal((await papers.records[0].hooks.done).status, 'completed')
+      assert.equal(papers.calls[0].args.query, 'Sleep and Memory')
+      const research = host()
+      const researched = submitAcademicTask(research, invoke(request('discover_research_123', { task: 'deep_research', prompt: ' ', options: { effort: 'low' } }), one))
+      assert.equal(researched.kind, 'success')
+      assert.equal((await research.records[0].hooks.done).status, 'completed')
+      assert.equal(research.calls[0].args.query, 'Sleep and Memory')
+      assert.equal(research.calls[0].args.query === ' ', false)
+      const typed = host()
+      submitAcademicTask(typed, invoke(request('discover_typed_12345', { task: 'find_papers', prompt: 'sparse attention' }), one))
+      assert.equal((await typed.records[0].hooks.done).status, 'completed')
+      assert.equal(typed.calls[0].args.query, 'sparse attention')
+      discovered.write('notes/main.md', '# Roof Gardens\n')
+      const which = host()
+      assert.match(submitAcademicTask(which, invoke(request('discover_which_12345', { task: 'find_papers', prompt: '' }), one)).text, /Which manuscript should Find Papers use/u)
+      assert.match(submitAcademicTask(which, invoke(request('discover_review2_1234', { task: 'deep_review', prompt: '' }), one)).text, /Which manuscript should Deep Review read/u)
+      assert.equal(which.records.length, 0)
+      const picked = host()
+      const choice = submitAcademicTask(picked, invoke(request('discover_pick_123456', { task: 'analyze_data', prompt: '1' }), one))
+      assert.equal(choice.kind, 'success')
+      assert.match(choice.text, /Question: Roof Gardens/u)
+      assert.equal((await picked.records[0].hooks.done).status, 'completed')
+      quiet.write('paper/main.pdf', 'not a real pdf')
+      const untitled = host()
+      const noTitle = submitAcademicTask(untitled, invoke(request('discover_notitle_1234', { task: 'generate_hypotheses', prompt: '' }), agentFor(quiet, 'discover-quiet')))
+      assert.match(noTitle.text, /enter a research goal first/u)
+      assert.equal(untitled.records.length, 0)
+      several.write('other.bib', '@article{b, title={B}}\n')
+      several.write('refs.bib', '@article{a, title={A}}\n')
+      several.write('paper/main.tex', '\\title{Sleep and Memory}\n')
+      const many = agentFor(several, 'discover-many')
+      const bibAsk = host()
+      const askBib = submitAcademicTask(bibAsk, invoke(request('discover_bibs_123456', { task: 'check_references', prompt: '' }), many))
+      assert.match(askBib.text, /Which bibliography/u)
+      assert.match(askBib.text, /1\. other\.bib/u)
+      assert.match(askBib.text, /2\. refs\.bib/u)
+      assert.equal(bibAsk.records.length, 0)
+      const bibHost = host()
+      const second = submitAcademicTask(bibHost, invoke(request('discover_bib_2_12345', { task: 'check_references', prompt: '2' }), many))
+      assert.equal(second.kind, 'success')
+      assert.equal((await bibHost.records[0].hooks.done).status, 'completed')
+      assert.equal(bibHost.calls[0].args.path, 'refs.bib')
+      const noBib = makeWorkspace('ah-task-discover-nobib-')
+      noBib.write('paper/main.tex', '\\title{Sleep and Memory}\n')
+      assert.match(submitAcademicTask(host(), invoke(request('discover_nobib_12345', { task: 'check_references', prompt: 'paper/main.tex' }), agentFor(noBib, 'discover-nobib'))).text, /did not find a bibliography/u)
+      noBib.cleanup()
+      const solo = makeWorkspace('ah-task-discover-solo-')
+      solo.write('only.tex', 'x')
+      assert.match(submitAcademicTask(host(), invoke(request('discover_solo_123456', { task: 'write_revise', prompt: '' }), agentFor(solo, 'discover-solo'))).text, /Only one manuscript was found: only\.tex/u)
+      solo.cleanup()
+      several.write('old.tex', 'old')
+      several.write('new.tex', 'new')
+      const revAsk = host()
+      const askRev = submitAcademicTask(revAsk, invoke(request('discover_write_12345', { task: 'write_revise', prompt: '' }), many))
+      assert.match(askRev.text, /Which manuscript is the earlier/u)
+      assert.equal(revAsk.records.length, 0)
+      assert.match(resolveRevisionPrompt(several.cwd, '1 2').old, /\.tex$/u)
+      assert.notEqual(resolveRevisionPrompt(several.cwd, '1 2').old, resolveRevisionPrompt(several.cwd, '1 2').next)
+      assert.equal(resolveWorkspaceQuestion(discovered.cwd, 'sparse attention', { empty: 'enter a search query first', noun: 'Find Papers' }), null)
+      assert.equal(resolveReferencePrompt(discovered.cwd, 'missing.bib').path, 'missing.bib')
+    } finally {
+      discovered.cleanup()
+      quiet.cleanup()
+      several.cleanup()
+    }
+    count++; console.log('ok an empty draft uses the one workspace file and asks when several are present')
+  }
+  {
+    const home = makeWorkspace('ah-task-popup-')
+    const person = { id: 'popup-session', session: { header: { cwd: home.cwd } } }
+    const stored = () => {
+      const root = join(home.cwd, '.dsh/tasks')
+      return readdirSync(root).flatMap((dir) => readdirSync(join(root, dir)).map((file) => JSON.parse(readFileSync(join(root, dir, file), 'utf8'))))
+    }
+    const asking = (ask) => {
+      const ctx = host()
+      ctx.reflect = { get(name) { return name === 'userQuestions' ? { ask } : undefined } }
+      return ctx
+    }
+    const send = (ctx, id, task, prompt = '') => submitAcademicTask(ctx, invoke(request(id, { task, prompt, options: { effort: 'auto' } }), person))
+    try {
+      home.write('other.bib', '@article{b, title={B}}\n')
+      home.write('refs.bib', '@article{a, title={A}}\n')
+      home.write('paper/main.tex', '\\title{Sleep and Memory}\n')
+      home.write('notes/main.md', '# Roof Gardens\n')
+      home.write('old.tex', 'old')
+      home.write('new.tex', 'new')
+      const chosen = asking(async (request) => {
+        assert.equal(request.agent, person)
+        assert.equal(request.questions[0].id, 'bibliography')
+        assert.equal(request.questions[0].question, 'Which bibliography should Check References audit?')
+        assert.deepEqual(request.questions[0].options.map((option) => option.label), ['other.bib', 'refs.bib'])
+        assert.equal(request.questions[0].options.some((option) => /\(Recommended\)/u.test(option.label)), false)
+        return { answers: [{ id: 'bibliography', selected: ['refs.bib'] }] }
+      })
+      const result = await send(chosen, 'popup_bib_123456789', 'check_references')
+      assert.equal(result.kind, 'success')
+      assert.match(result.text, /Bibliography: refs\.bib/u)
+      assert.equal(chosen.calls[0].args.path, 'refs.bib')
+      assert.equal(stored().find((record) => record.request.request_id === 'popup_bib_123456789').request.prompt, '')
+      assert.equal((await chosen.records[0].hooks.done).status, 'completed')
+      const aborted = Object.assign(new Error('cancelled'), { code: 'ASK_ABORTED' })
+      const cancelHost = asking(async () => { throw aborted })
+      const cancelled = await send(cancelHost, 'popup_abort_1234567', 'check_references')
+      assert.equal(cancelled.kind, 'error')
+      assert.equal(cancelled.text, 'Nothing has run.')
+      const dismissed = Object.assign(new Error('the user cancelled ask_user_question'), { code: 'ASK_CANCELLED' })
+      const dismissHost = asking(async () => { throw dismissed })
+      const dismiss = await send(dismissHost, 'popup_dismiss_12345', 'check_references')
+      assert.equal(dismiss.text, 'Nothing has run.')
+      assert.equal(dismissHost.records.length, 0)
+      assert.equal(cancelHost.records.length, 0)
+      assert.equal(stored().some((record) => record.request.request_id === 'popup_abort_1234567'), false)
+      const unavailable = Object.assign(new Error('no card'), { code: 'NO_PROVIDER' })
+      const listedHost = asking(async () => { throw unavailable })
+      const listed = await send(listedHost, 'popup_noprov_123456', 'check_references')
+      assert.match(listed.text, /Which bibliography/u)
+      assert.match(listed.text, /1\. other\.bib/u)
+      assert.equal(listedHost.records.length, 0)
+      const customHost = asking(async () => ({ answers: [{ id: 'bibliography', selected: [], custom: 'missing-custom.bib' }] }))
+      const custom = await send(customHost, 'popup_custom_123456', 'check_references')
+      assert.match(custom.text, /file not found: missing-custom\.bib/u)
+      assert.equal(customHost.records.length, 0)
+      const revised = asking(async (request) => {
+        assert.deepEqual(request.questions.map((question) => question.id), ['earlier', 'revised'])
+        return { answers: [{ id: 'earlier', selected: ['old.tex'] }, { id: 'revised', selected: ['new.tex'] }] }
+      })
+      const diff = await send(revised, 'popup_write_1234567', 'write_revise')
+      assert.equal(diff.kind, 'success')
+      assert.match(diff.text, /Versions: old\.tex → new\.tex/u)
+      assert.equal((await revised.records[0].hooks.done).status, 'completed')
+      const sameHost = asking(async () => ({ answers: [{ id: 'earlier', selected: ['old.tex'] }, { id: 'revised', selected: ['old.tex'] }] }))
+      const same = await send(sameHost, 'popup_same_12345678', 'write_revise')
+      assert.match(same.text, /must differ/u)
+      assert.equal(sameHost.records.length, 0)
+      const papers = asking(async (request) => {
+        assert.equal(request.questions[0].options.find((option) => option.label === 'notes/main.md').description, 'Roof Gardens')
+        return { answers: [{ id: 'manuscript', selected: ['notes/main.md'] }] }
+      })
+      const found = await send(papers, 'popup_papers_123456', 'find_papers')
+      assert.equal(found.kind, 'success')
+      assert.match(found.text, /Question: Roof Gardens/u)
+      assert.equal(papers.calls[0].args.query, 'Roof Gardens')
+      assert.equal(stored().find((record) => record.request.request_id === 'popup_papers_123456').request.prompt, '')
+      assert.equal((await papers.records[0].hooks.done).status, 'completed')
+      const reviewHost = asking(async (request) => {
+        assert.match(request.questions[0].question, /Which manuscript should Deep Review read/u)
+        assert.equal(request.questions[0].options.some((option) => option.label === 'paper/main.tex'), true)
+        return { answers: [{ id: 'manuscript', selected: ['paper/main.tex'] }] }
+      })
+      const review = await send(reviewHost, 'popup_review_123456', 'deep_review')
+      assert.equal(review.kind, 'success')
+      assert.match(review.text, /Manuscript: paper\/main\.tex/u)
+      assert.equal((await reviewHost.records[0].hooks.done).status, 'completed')
+      let asked = false
+      const explicit = asking(async () => { asked = true; throw new Error('the card must not open for a typed path') })
+      const missing = send(explicit, 'popup_miss_12345678', 'check_references', 'missing.bib')
+      assert.equal(missing.kind, 'error')
+      assert.match(missing.text, /file not found: missing\.bib/u)
+      assert.equal(asked, false)
+      assert.equal(explicit.records.length, 0)
+    } finally {
+      home.cleanup()
+    }
+    count++; console.log('ok several matches open the question card and a click starts the task')
+  }
+  {
+    const home = makeWorkspace('ah-task-papers-')
+    try {
+      home.write('conference_paper/main.tex', '\\title{Conference Title%\n\\thanks{A person.}}\n')
+      home.write('full_paper/main.tex', '\\title{Full Title}\n')
+      home.write('conference_paper/figures/fig.tex', 'figure')
+      home.write('results/diff.txt', 'not a manuscript')
+      assert.throws(() => resolveWorkspaceQuestion(home.cwd, '', { empty: 'enter a research question first', noun: 'Deep Research' }), (error) => {
+        assert.equal(error.name, 'ChoiceNeeded')
+        assert.deepEqual(error.questions[0].options.map((option) => option.label), ['conference_paper/main.tex', 'full_paper/main.tex'])
+        assert.equal(error.questions[0].options[0].description, 'Conference Title')
+        assert.equal(error.questions[0].options[1].description, 'Full Title')
+        return true
+      })
+      assert.throws(() => resolveReviewPrompt(home.cwd, ''), (error) => {
+        const labels = error.questions[0].options.map((option) => option.label)
+        assert.deepEqual(labels, ['conference_paper/main.tex', 'full_paper/main.tex'])
+        return true
+      })
+      assert.throws(() => resolveRevisionPrompt(home.cwd, ''), (error) => {
+        assert.deepEqual(error.questions[0].options.map((option) => option.label), ['conference_paper/main.tex', 'full_paper/main.tex'])
+        assert.equal(error.questions[1].id, 'revised')
+        return true
+      })
+      assert.equal(resolveWorkspaceQuestion(home.cwd, '1', { empty: 'enter a research question first', noun: 'Find Papers' }), 'Conference Title')
+    } finally {
+      home.cleanup()
+    }
+    count++; console.log('ok an empty draft offers the paper manuscripts and keeps a title that contains thanks')
   }
   // A symlinked .dsh must never redirect a task reservation outside the workspace.
   {

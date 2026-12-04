@@ -201,3 +201,6 @@ same format is a deliberate replacement, not routine.
 - Extraction values are records of what a reviewer reported, not verified
   facts. Report quote verification separately; never fill a missing field or
   silently choose one side of a conflict.
+- A measurement table that must keep the verbatim span, page, and table cell
+  for every value is `scientific-literature`, not this ledger. This ledger
+  still owns screening, appraisal, and PRISMA-style counts.

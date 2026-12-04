@@ -349,6 +349,28 @@ Inside an `ah.yaml` project, the Academic Harness engine remains authoritative f
 
 The suite is self-contained in `skills/`, but it refers to the upstream handbook chapters for deeper reading; the handbook is not bundled. Licences are mixed (CC BY 4.0, CC BY-NC-SA 4.0, and MIT for `drawio-reconstruction`) — see [NOTICE](../NOTICE) and the [vendor source](../vendor/supervisor-skills/SOURCE.txt).
 
+## Award-paper drafting
+
+`bestpaper-writing` drafts the title, abstract, introduction, method, experiments, and figure plan of an ML or CV paper in the pattern of CVPR, ICCV, and NeurIPS award papers. Load it when the user names one of those venues or asks for that style. The author supplies the claim, the gap, the method, and the numbers. Anything they did not supply stays `[TODO]`. The skill does not invent a result, a baseline, or a citation.
+
+Outside an `ah.yaml` project it owns that draft. Inside one, `ah-write-unit` still owns the prose and the gate, and a `[TODO]` is not a finished unit. `paper-writer` and `intro-drafter` remain the path when the delivered prose must contain no placeholders.
+
+The checkers live in the skill folder and use only the Python standard library. Run them with `uv run python`:
+
+- `scripts/check_draft.py` on the abstract and introduction
+- `scripts/style_metrics.py` for the corpus percentiles
+- `scripts/check_figures.py` on `main.tex` when the paper has figures
+
+The CVPR 2027 author kit is `skills/bestpaper-writing/template/CVPR2027`. Copy it into the working paper. The licence is CC BY 4.0 for the skill text, with the exceptions in [NOTICE](../NOTICE).
+
+## Writing-quality review
+
+`sciwrite` reviews writing that already exists: a journal or conference paper, a thesis chapter, an abstract, one section, or a pasted paragraph. Load it for clutter, smothered verbs, sentence and paragraph structure, terminology (including the same term used under two names), numbers that disagree with a table, and the shape of a summary paragraph. The six passes and the two reference files are the procedure. Read `references/summary-paragraph.md` when an abstract is in scope, and `references/section-guidance.md` for a full or section review.
+
+The review is a report. It does not change a claim, invent a number or a citation, or edit the file unless the author asks. Inside an `ah.yaml` project, `ah-write-unit` still owns the prose. `deep-review` remains the science critique. `scientific-literature` remains the citation check. `bestpaper-writing` remains the award-paper draft. `numbers-audit` remains the recomputation of reported statistics.
+
+The text is CC BY 4.0, Copyright (c) 2026 Lorena A. Barba, vendored from [sciwrite](https://github.com/labarba/sciwrite) at `5b2ef3bb`. The upstream eval graders are not bundled. See [NOTICE](../NOTICE).
+
 ## References and citation
 
 `citation` is a preset-only native tool — local, no key — with five actions:

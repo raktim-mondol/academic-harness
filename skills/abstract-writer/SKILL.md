@@ -19,4 +19,4 @@ claims or inflate findings. Match the word limit exactly when one is given.
 
 ## Related Supervisor-Skills
 
-For a paper Introduction, use `intro-drafter`. This brief remains the abstract/summary writer.
+For a paper Introduction, use `intro-drafter`. For a CVPR, ICCV, or NeurIPS abstract in the award-paper pattern, load `bestpaper-writing`. For a review of an abstract's structure, clutter, and terminology, load `sciwrite`. This brief remains the abstract/summary writer.

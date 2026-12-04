@@ -61,17 +61,7 @@ export function validateTaskRequest(value) {
     throw new Error('task request_id must contain 16–100 letters, digits, dashes, or underscores')
   }
   if (!TASK_MODES.some((mode) => mode.id === value.task && mode.enabled)) throw new Error('task is not available')
-  if (typeof value.prompt !== 'string' || !value.prompt.trim()) {
-    const empty = {
-      deep_review: 'enter a manuscript path first',
-      find_papers: 'enter a search query first',
-      check_references: 'enter a bibliography path first',
-      write_revise: 'enter the two manuscript paths first',
-      analyze_data: 'enter an analysis question first',
-      generate_hypotheses: 'enter a research goal first',
-    }
-    throw new Error(empty[value.task] || 'enter a research question first')
-  }
+  if (typeof value.prompt !== 'string') throw new Error('task prompt must be text')
   if (value.prompt.length > 64_000) throw new Error('research prompt exceeds 64000 characters')
   const options = value.options ?? {}
   object(options, 'task options', ['effort'])

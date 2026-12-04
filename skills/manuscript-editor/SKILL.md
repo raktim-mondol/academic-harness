@@ -25,4 +25,4 @@ DOI to close a gap.
 
 ## Related Supervisor-Skills
 
-For a full submission-quality polish pass (grammar, claim calibration, AI tone, Chinese-to-English), use `paper-polish`. For evidence-gated drafting rather than editing, use `paper-writer`. This brief remains the adversarial editor when delegated.
+For a full submission-quality polish pass (grammar, claim calibration, AI tone, Chinese-to-English), use `paper-polish`. For evidence-gated drafting rather than editing, use `paper-writer`. For the six-pass writing review that reports revisions before any edit, load `sciwrite`. This brief remains the adversarial editor when delegated.

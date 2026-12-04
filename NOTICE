@@ -283,6 +283,38 @@ routing notes were added to the plugin's `academic-harness`, `ah-write-unit`,
 `seed.js` refreshes those known-stale copies on existing installs.
 See `vendor/supervisor-skills/SOURCE.txt` for the exact file list and changes.
 
+The `bestpaper-writing` skill (`skills/bestpaper-writing`) is vendored from
+https://github.com/gulucaptain/Best-Paper-Writing-Skill at commit
+`f10ba78efb1f9b6c79799acd884e73ef4d4e1145` (2026-11-26, upstream v1.2).
+Original instructions, references, checklists, and scripts are **CC BY 4.0**
+(Copyright (c) 2026 the contributors of that project). This package's MIT
+licence does not relicense them. The licence text is
+`skills/bestpaper-writing/LICENSE`, and the file list is
+`vendor/best-paper-writing/SOURCE.txt`.
+
+Passages adapted from Master-cai/Research-Paper-Writing-Skills stay MIT
+(Copyright (c) 2026 Master-cai). That text is
+`skills/bestpaper-writing/LICENSE-base-skill`. Short excerpts in
+`references/exemplars/` are quoted with attribution. Their copyright stays
+with the paper authors, they are not under CC BY 4.0, and they must not be
+copied into a new paper. `template/CVPR2027` is the official CVPR 2027 author
+kit as redistributed by that repository. Copyright in the kit stays with its
+authors. See `skills/bestpaper-writing/template/SOURCE.txt` and
+`skills/bestpaper-writing/NOTICE.md`.
+
+The `sciwrite` skill (`skills/sciwrite`) is vendored from
+https://github.com/labarba/sciwrite at commit
+`5b2ef3bb4477d69c61e0480359894ac04136bb32` (2026-11-06; skill version 1.0.0,
+released 2026-10-28, DOI 10.5281/zenodo.23728600). The skill text, reference
+files, and test passages are **CC BY 4.0**, Copyright (c) 2026 Lorena A. Barba.
+This package's MIT licence does not relicense them. The licence text is
+`skills/sciwrite/LICENSE`, and the file list is `vendor/sciwrite/SOURCE.txt`.
+The methodology follows Kristin Sainani, "Writing in the Sciences". Pass 6
+follows Nature's summary-paragraph structure by reference; that PDF is not
+included. The upstream `tools/` graders are BSD-3-Clause and are not bundled.
+A Routing in Academic Harness section was added to `SKILL.md`. No other
+wording in the six passes was changed.
+
 The `what-if-oracle` skill (`skills/what-if-oracle`) is vendored from
 https://github.com/ashrafkahoush-ux/claude-consciousness-skills (AHK Strategies,
 ashrafkahoush-ux; research DOIs 10.5281/zenodo.18736841 and

@@ -27,6 +27,7 @@ metadata:
 | Sequence stats, translation, ORFs, primer Tm, pairwise alignment | `seq_toolkit` |
 | Chains, deposited ligands, residue contacts, RMSD between structures | `structure_toolkit` |
 | Literature about these entities | `literature_search`, not this skill |
+| Measurements curated from papers, with the verbatim span | `scientific-literature`, not this skill |
 | A binary lab format you have not identified | `sci_inspect` |
 
 ## Workflow
@@ -63,7 +64,11 @@ metadata:
   5000 per sequence; contact and ligand tables to 200 rows.
 - **Not covered here:** BLAST and database sequence search, docking, free-energy or
   quantum calculations, toxicity prediction, and astronomy files. Name the right
-  tool or say it is not available; do not approximate it.
+  tool or say it is not available; do not approximate it. AlphaGenome, ChEMBL,
+  ClinVar, Ensembl, gnomAD, GTEx, Open Targets, Reactome, STRING, and the other
+  databases named in `scientific-literature` are not `science_source` adapters.
+  Do not invent their records. Load `scientific-literature` when the task is a
+  paper's measurement table or a citation check rather than a database record.
 
 ## Failure states
 

@@ -1,0 +1,36 @@
+Vendored from https://github.com/labarba/sciwrite
+Commit: 5b2ef3bb4477d69c61e0480359894ac04136bb32
+Date: 2026-11-06
+Version: 1.0.0 (stable 2026-10-28)
+DOI: 10.5281/zenodo.23728600
+Author: Lorena A. Barba, The George Washington University
+
+Copied into skills/sciwrite/:
+- SKILL.md
+- references/summary-paragraph.md
+- references/section-guidance.md
+- evals/ (ANSWER_KEY.md, BASELINE.md, README.md, evals.json,
+  trigger_train.json, trigger_validation.json, and files/)
+- LICENSE (CC BY 4.0, from the repository root)
+
+Not copied: tools/ (BSD-3-Clause graders and noise statistics; they score
+model outputs and are not part of the review procedure), .github/,
+.claude-plugin/, and the repository READMEs. Nature's summary-paragraph
+PDF is not included. The skill cites it and does not reproduce it.
+
+Licence:
+- CC BY 4.0 for the skill text, references, docs, and test passages.
+  Copyright (c) 2026 Lorena A. Barba.
+  https://creativecommons.org/licenses/by/4.0/
+- The upstream Python under tools/ is BSD-3-Clause and is not in this package.
+  This package's MIT licence does not relicense the CC BY 4.0 text.
+
+Methodology: Kristin Sainani, "Writing in the Sciences" (Stanford). Pass 6
+follows the structure described in Nature's "How to construct a Nature
+summary paragraph" (September 2019) by reference only.
+
+Local changes for this plugin:
+- Added a Routing in Academic Harness section at the end of SKILL.md.
+- Copied the repository LICENSE into the skill directory.
+- No other wording in the six passes, the reference files, or the eval
+  passages was changed.

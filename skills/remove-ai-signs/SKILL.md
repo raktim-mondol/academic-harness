@@ -19,7 +19,7 @@ is `scripts/scan_ai_signs.py`.
 
 ## Related Supervisor-Skills
 
-For broader academic polish (grammar, claim calibration, translation), use `paper-polish`; this skill remains the mechanical AI-tone scanner and rewriter within that pass.
+For broader academic polish (grammar, claim calibration, translation), use `paper-polish`. For a scientific-writing review of clutter, verbs, paragraphs, terminology, and numbers, load `sciwrite`. This skill remains the mechanical AI-tone scanner and rewriter within that pass.
 
 ## Workflow
 

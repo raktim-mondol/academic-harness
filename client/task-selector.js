@@ -194,6 +194,15 @@ function receiptPrompt(prompt) {
   return flat.length > 140 ? `${flat.slice(0, 140)}…` : flat
 }
 
+/** A blank draft shows the bibliography, manuscript, versions, or question the server resolved. */
+export function displayPrompt(prompt, outcomeText) {
+  if (String(prompt ?? '').trim()) return String(prompt ?? '')
+  const line = String(outcomeText ?? '').split('\n')
+    .map((item) => /^(?:Bibliography|Manuscript|Versions|Question):\s*(.+)$/u.exec(item)?.[1]?.trim())
+    .find(Boolean)
+  return line || String(prompt ?? '')
+}
+
 function TaskReceiptCard({ task, shown, meta, hint, dismiss, dismissLabel, transcript = false }) {
   return createElement('div', {
     'data-ah-task-run': true,
@@ -224,17 +233,16 @@ function TaskReceiptCard({ task, shown, meta, hint, dismiss, dismissLabel, trans
 }
 
 /**
- * A task command returns when the background job is accepted. The same card is
- * also a transcript node. This dock copy covers the moment before that node paints.
+ * One start receipt, on the composer. It stays until the user closes it.
+ * The chat command row does not draw a second copy.
  */
 export function TaskRunNotice({ useTaskMode, dismiss, t }) {
   const task = useTaskMode((state) => state.lastTask)
-  const inTranscript = useTaskMode((state) => state.inTranscript)
-  if (!task || inTranscript) return null
+  if (!task) return null
   const meta = [t(`effort.${task.effort}`), task.runId, task.jobId].filter(Boolean).join(' · ')
   return TaskReceiptCard({
     task: t(taskChrome(task.task).started),
-    shown: receiptPrompt(task.prompt),
+    shown: receiptPrompt(displayPrompt(task.prompt, task.outcomeText)),
     meta,
     hint: t('backgroundHint'),
     dismiss,
@@ -242,28 +250,17 @@ export function TaskRunNotice({ useTaskMode, dismiss, t }) {
   })
 }
 
-/** Durable start receipt for the academic-task command row inside the chat. */
-export function TaskCommandReceipt({ node, markInTranscript, t }) {
-  useEffect(() => { markInTranscript?.() }, [markInTranscript])
-  if (node?.outcome?.kind === 'error') {
-    return createElement('div', {
-      'data-ah-task-run': true, 'data-ah-task-transcript': true, role: 'alert',
-      style: {
-        margin: '6px auto', alignSelf: 'center', boxSizing: 'border-box', overflowWrap: 'anywhere',
-        width: 'min(100%, var(--dsh-composer-card-max-width, 46rem))', maxWidth: 'var(--dsh-composer-card-max-width, 46rem)',
-        fontSize: 12, lineHeight: 1.45,
-      },
-    }, node.outcome.text || '')
-  }
-  const receipt = taskReceiptFromCommand(node)
-  const meta = [t(`effort.${receipt.effort}`), receipt.runId, receipt.jobId].filter(Boolean).join(' · ')
-  return TaskReceiptCard({
-    task: t(taskChrome(receipt.task).started),
-    shown: receiptPrompt(receipt.prompt),
-    meta,
-    hint: t('backgroundHint'),
-    transcript: true,
-  })
+/** The command row keeps an error. A success is only the dismissible composer card. */
+export function TaskCommandReceipt({ node }) {
+  if (node?.outcome?.kind !== 'error') return null
+  return createElement('div', {
+    'data-ah-task-run': true, 'data-ah-task-transcript': true, role: 'alert',
+    style: {
+      margin: '6px auto', alignSelf: 'center', boxSizing: 'border-box', overflowWrap: 'anywhere',
+      width: 'min(100%, var(--dsh-composer-card-max-width, 46rem))', maxWidth: 'var(--dsh-composer-card-max-width, 46rem)',
+      fontSize: 12, lineHeight: 1.45,
+    },
+  }, node.outcome.text || '')
 }
 
 /** Long task guidance sits in the composer dock, on the chat box column, not the compact toolbar. */

@@ -42,11 +42,11 @@ is orientation, not evidence: quotes, numbers, and citation keys come from
 PaperMemory. Use `pdf_to_markdown` for the full text, a scanned PDF, or a deep
 read when the map is shallow.
 
-When a claim needs the full text rather than an abstract, call
-`paper_download` with the DOI to pull an open-access copy into the workspace
+When a claim needs the full text rather than an abstract, load `scientific-literature` and call
+`paper_download` with the DOI, PMID, or PMCID to pull an open-access copy into the workspace
 before reading it — don't reason from a search snippet alone when the actual
 paper is available. If it comes back paywalled (no open-access copy), say so
-plainly rather than inferring the content. `paper_download` also ingests the
+plainly rather than inferring the content. Do not open a publisher login page. `paper_download` also ingests the
 PDF into PaperMemory.
 
 Before searching the open literature, call

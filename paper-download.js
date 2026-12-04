@@ -13,6 +13,7 @@ import { defineTool } from 'ah-dsh-tools'
 import { resolveEnv } from './credential-env.js'
 import { NetGuardError, assertPublicUrl as netAssertPublicUrl, guardedDownload, isPrivateAddress } from './net-guard.js'
 import { ingestDownloadedPaper } from './papermemory-cli.js'
+import { resolveIdentifier } from './paper-resolve.js'
 import { canonicalArxivId, canonicalDoi } from './search-normalize.js'
 import { fetchJson, getLimiter, searchUserAgent } from './search-http.js'
 
@@ -304,6 +305,23 @@ export async function* resolvePdfSources({ doi, arxivId, email, signal } = {}) {
   }
 }
 
+/**
+ * PMID or PMCID that must be resolved to a DOI or arXiv id before the open-access
+ * cascade. An explicit DOI, arXiv id, or direct URL is already a download target.
+ */
+export function identifierToResolve(args = {}) {
+  if (args.doi || args.arxiv_id || args.url) return null
+  if (args.pmcid) {
+    const raw = String(args.pmcid).trim().replace(/^pmcid:\s*/i, '')
+    return { kind: 'pmcid', id: /^\d+$/.test(raw) ? `PMC${raw}` : raw }
+  }
+  if (args.pmid) {
+    const raw = String(args.pmid).trim().replace(/^pmid:\s*/i, '')
+    return { kind: 'pmid', id: `pmid:${raw}` }
+  }
+  return null
+}
+
 /** Collect the same ordered candidates eagerly. Exported for tests. */
 export async function resolvePdfCandidates(args = {}) {
   const candidates = []
@@ -353,20 +371,22 @@ export function apply(ctx) {
     name: 'paper_download',
     description: [
       'Download a paper PDF into the workspace so it can be read in full with pdf_to_markdown, instead of relying on an abstract or a search snippet.',
-      'Give doi, arxiv_id, or url. With a DOI it tries, in order: Unpaywall (needs UNPAYWALL_EMAIL, but other fallbacks still run without it), OpenAlex\'s publisher open-access PDF, Europe PMC open-access links, CORE repository downloads, and arXiv when the DOI is an arXiv DOI. A direct `url` is tried first.',
-      'When no open-access PDF is found, this returns a clear "paywalled" result with every attempted source (not an error) so you can tell the user rather than fabricating content. On success the PDF is checked for PDF magic bytes and ingested into PaperMemory (mcp__papermemory__*); ingest failure does not fail the download.',
+      'Give doi, arxiv_id, pmid, pmcid, or url. A PMID or PMCID is resolved to a DOI or arXiv id first and is not downloaded by title. With a DOI it tries, in order: Unpaywall (needs UNPAYWALL_EMAIL, but other fallbacks still run without it), OpenAlex\'s publisher open-access PDF, Europe PMC open-access links, CORE repository downloads, and arXiv when the DOI is an arXiv DOI. A direct PDF `url` is tried first. Do not pass a publisher HTML or login page.',
+      'When no open-access PDF is found, this returns paywalled: true with every attempted source (not an error) so you can tell the user rather than fabricating content. It does not log in or fetch a closed copy. On success the PDF is checked for PDF magic bytes and ingested into PaperMemory (mcp__papermemory__*); ingest failure does not fail the download.',
     ].join(' '),
     parameters: {
       doi: { type: 'string', description: 'DOI to resolve, e.g. "10.1371/journal.pone.0130140" (bare or as a doi.org URL).' },
       arxiv_id: { type: 'string', description: 'arXiv ID, e.g. "2301.12345". Also inferred from a 10.48550/arXiv.* DOI.' },
-      url: { type: 'string', description: 'Direct URL to a PDF. Tried before DOI fallbacks; with doi, the DOI is still stored on the PaperMemory record.' },
+      pmid: { type: 'string', description: 'PubMed ID. Resolved to a DOI or arXiv id, then the open-access cascade. Not used when doi, arxiv_id, or url is set.' },
+      pmcid: { type: 'string', description: 'PMC ID, with or without the PMC prefix. Resolved like pmid. Preferred over pmid when both are set.' },
+      url: { type: 'string', description: 'Direct URL to a PDF. Tried before DOI fallbacks; with doi, the DOI is still stored on the PaperMemory record. A publisher HTML page is not a PDF URL.' },
       path: { type: 'string', required: true, description: 'Workspace-relative output path, e.g. papers/lang-2023-masai.pdf' },
     },
     output: {
       schema: { type: 'json' },
       render(_args, value) {
         if (!value.success) {
-          const bits = [value.error ?? 'download failed']
+          const bits = [value.paywalled ? `paywalled: ${value.error ?? 'no open-access PDF'}` : (value.error ?? 'download failed')]
           if (value.attempts?.length) {
             bits.push(...value.attempts.map((attempt) => `- ${attempt.source}: ${attempt.error}`))
           }
@@ -392,11 +412,49 @@ export function apply(ctx) {
       },
     },
     async execute(args, exec) {
-      const doi = args.doi ? canonicalDoi(args.doi) : null
-      if (args.doi && !doi) return { success: false, error: `invalid DOI: ${args.doi}` }
-      const arxivId = canonicalArxivId(args.arxiv_id) || (doi ? arxivIdFromDoi(doi) : null)
-      if (args.arxiv_id && !arxivId) return { success: false, error: `invalid arXiv ID: ${args.arxiv_id}` }
-      if (!doi && !arxivId && !args.url) return { success: false, error: 'give doi, arxiv_id, or url' }
+      let doi = args.doi ? canonicalDoi(args.doi) : null
+      if (args.doi && !doi) return { success: false, paywalled: false, error: `invalid DOI: ${args.doi}` }
+      let arxivId = canonicalArxivId(args.arxiv_id) || (doi ? arxivIdFromDoi(doi) : null)
+      if (args.arxiv_id && !arxivId) return { success: false, paywalled: false, error: `invalid arXiv ID: ${args.arxiv_id}` }
+      let resolvedFrom = null
+      const pending = identifierToResolve(args)
+      if (pending) {
+        const [apiKey, mailto, s2Key] = await Promise.all([
+          resolveEnv('OPENALEX_API_KEY'),
+          resolveEnv('CROSSREF_MAILTO').then((value) => value || resolveEnv('UNPAYWALL_EMAIL')),
+          resolveEnv('S2_API_KEY'),
+        ])
+        let outcome
+        try {
+          outcome = await resolveIdentifier(pending.id, { signal: exec.signal, apiKey, email: mailto, s2Key })
+        } catch (error) {
+          return { success: false, paywalled: false, resolved: false, error: error instanceof Error ? error.message : String(error), input: pending.id }
+        }
+        const paper = outcome?.paper
+        if (!outcome?.resolved || !paper) {
+          return {
+            success: false,
+            paywalled: false,
+            resolved: false,
+            error: outcome?.reason || 'identifier did not resolve to a DOI or arXiv id',
+            input: pending.id,
+          }
+        }
+        doi = canonicalDoi(paper.doi) || null
+        arxivId = canonicalArxivId(paper.arxiv_id) || (doi ? arxivIdFromDoi(doi) : null)
+        resolvedFrom = pending.id
+        if (!doi && !arxivId) {
+          return {
+            success: false,
+            paywalled: false,
+            resolved: true,
+            error: 'resolved record has no DOI or arXiv id to download',
+            title: paper.title || null,
+            input: pending.id,
+          }
+        }
+      }
+      if (!doi && !arxivId && !args.url) return { success: false, paywalled: false, error: 'give doi, arxiv_id, pmid, pmcid, or url' }
 
       const cwd = workspaceRoot(exec)
       let out
@@ -456,9 +514,11 @@ export function apply(ctx) {
       if (!winner || !buffer) {
         return {
           success: false,
+          paywalled: Boolean(doi || arxivId),
           error: 'no downloadable open-access PDF found',
           attempts,
           landing_page: landingPage,
+          ...(resolvedFrom ? { resolved_from: resolvedFrom } : {}),
         }
       }
 
@@ -498,12 +558,13 @@ export function apply(ctx) {
         attempts,
         landing_page: landingPage,
         papermemory,
+        ...(resolvedFrom ? { resolved_from: resolvedFrom } : {}),
       }
     },
     presentCall(args) {
       return {
         card: 'generic',
-        title: `Download paper: ${args.doi ?? args.arxiv_id ?? args.url ?? ''}`,
+        title: `Download paper: ${args.doi ?? args.arxiv_id ?? args.pmcid ?? args.pmid ?? args.url ?? ''}`,
         kind: 'other',
         locations: args.path ? [{ path: args.path }] : undefined,
       }

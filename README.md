@@ -4,7 +4,7 @@
 ![DeepSeek Harness 0.2.2](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2-5b7bd5)
 ![Linux only](https://img.shields.io/badge/platform-Linux-2f855a)
 
-**A research workbench for DeepSeek Harness (DSH).** Academic Harness adds literature discovery, evidence-linked paper memory, scientific writing and review tools, research ledgers, and 791 bundled skills to the DSH web UI.
+**A research workbench for DeepSeek Harness (DSH).** Academic Harness adds literature discovery, evidence-linked paper memory, scientific writing and review tools, research ledgers, and 794 bundled skills to the DSH web UI.
 
 It installs as a DSH plugin and provides an **Academic Harness** preset. Its tools support human-directed research; advisory reviews and audit results are not substitutes for expert judgment.
 

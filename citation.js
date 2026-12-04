@@ -341,7 +341,7 @@ function renderCitation(value) {
     const lines = [`Reference audit: ${value.count} reference(s) · ${value.counts.problem} problem · ${value.counts.review} review · ${value.counts.unverified} unverified · ${value.counts.no_issues_found} no issues found (${value.network_checked} DOI(s) checked online).`]
     if (value.lookup) lines.push(lookupLine(value.lookup))
     for (const ref of value.references.filter((r) => r.status === 'problem' || r.status === 'review')) {
-      lines.push(`- ${ref.status.toUpperCase()} ${ref.key}${ref.doi ? ` (${ref.doi})` : ''}`)
+      lines.push(`- ${ref.status.toUpperCase()} [${ref.tier || 'unverified'}] ${ref.key}${ref.doi ? ` (${ref.doi})` : ''}`)
       for (const f of ref.findings.filter((x) => x.severity !== 'info')) lines.push(`    ${f.code}: ${f.detail}${f.suggested_fix ? ` → ${f.suggested_fix}` : ''}`)
     }
     const unverified = value.references.filter((r) => r.status === 'unverified')

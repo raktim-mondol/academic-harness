@@ -20,7 +20,7 @@ specific and actionable, and acknowledge genuine strengths.
 
 ## Related Supervisor-Skills
 
-For a pre-submission self-audit (macro logic, writing, grammar, LaTeX, figures), use `pre-submission-reviewer`; for deep statistics use `statistical-reviewer`; for citation support use `citation-checker` plus PaperMemory. This brief remains the simulated referee report.
+For a pre-submission self-audit (macro logic, writing, grammar, LaTeX, figures), use `pre-submission-reviewer`; for deep statistics use `statistical-reviewer`; for citation support use `citation-checker` plus PaperMemory. For clutter, voice, paragraph structure, terminology, and number consistency, load `sciwrite`. This brief remains the simulated referee report.
 
 ## Inside an `ah.yaml` project
 

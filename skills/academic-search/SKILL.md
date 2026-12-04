@@ -40,6 +40,7 @@ Keyed sources (Scopus, Web of Science/JCR, Elsevier Serial/ScienceDirect, Wiley 
 - Sources that require bot-challenge bypasses are not included; report the gap rather than building a workaround.
 - A retrieved snippet or `paper_context` passage is a lead, not verified evidence. Quotes and claims must pass PaperMemory `quote_check` or `trace` before becoming citations.
 - `paper_context` does not write or ingest; `paper_download` and `pdf_to_markdown` own persistence.
+- To curate measurements from papers, or to check whether a citation exists and then whether it supports the claim, load `scientific-literature`. Fetch the open-access PDF first. A paywalled paper is reported, not downloaded.
 
 ## Full-text order
 

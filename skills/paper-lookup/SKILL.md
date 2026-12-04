@@ -10,6 +10,10 @@ metadata:
 
 You have access to 10 academic paper databases through their REST APIs. Your job is to figure out which database(s) best serve the user's query, call them, and return the results.
 
+## Routing in Academic Harness
+
+Prefer the native tools over calling these APIs by hand. Load `scientific-literature` to fetch an open-access PDF, check a citation in two tiers, or curate a measurement table. `paper_download` already walks Unpaywall, OpenAlex, Europe PMC, CORE, and arXiv, and it refuses a closed paper. Use the reference files below only when a native tool does not cover the query.
+
 ## Core Workflow
 
 1. **Understand the query** -- What is the user looking for? A specific paper by DOI? Papers on a topic? An author's publications? Open access PDFs? Full text? This determines which database(s) to hit.

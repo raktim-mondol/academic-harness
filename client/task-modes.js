@@ -1,7 +1,7 @@
 /** Composer integration through command claims; no DOM interception or replacement Send button. */
 import { TASK_COMMAND, TASK_EFFORTS, taskCommandLine, taskForToken, taskToken } from '../task-modes.js'
 import { createTaskModeStore } from './task-mode-store.js'
-import { TaskCommandReceipt, TaskRunNotice, TaskSelector, TaskSelectorStatus } from './task-selector.js'
+import { displayPrompt, TaskCommandReceipt, TaskRunNotice, TaskSelector, TaskSelectorStatus } from './task-selector.js'
 
 const en = {
   deep_research: 'Deep Research', deep_review: 'Deep Review', find_papers: 'Find Papers', check_references: 'Check References',
@@ -12,13 +12,13 @@ const en = {
   startedWrite: 'Write / Revise started', startedAnalyze: 'Analyze Data started', startedHypotheses: 'Generate Hypotheses started',
   backgroundHint: 'Follow live status in Background tasks',
   dismiss: 'Dismiss',
-  researchDescription: 'Select a cited, multi-step investigation. Send starts the task; click again to return to Chat.',
-  reviewDescription: 'Select a multi-pass manuscript review. The first line is a workspace path; later lines are optional focus. Send starts the review; click again to return to Chat.',
-  papersDescription: 'Search the literature and return one merged list. Send starts the search; click again to return to Chat.',
-  referencesDescription: 'Audit a bibliography. The first line is a .bib, RIS, or CSL path; the second line is an optional manuscript. Send starts the check; click again to return to Chat.',
-  writeDescription: 'Compare an earlier manuscript with a revised one. Two paths, .tex, .md, or .txt. Neither file is edited. Send starts the diff; click again to return to Chat.',
-  analyzeDescription: 'Freeze an analysis plan from the question. A slug may go on the first line. No command runs. Send starts the plan; click again to return to Chat.',
-  hypothesesDescription: 'Open a hypothesis tournament for a goal. A slug may go on the first line. No hypothesis text is written. Send starts the ledger; click again to return to Chat.',
+  researchDescription: 'Select a cited, multi-step investigation. Enter with an empty draft uses the manuscript title. Send starts the task; click again to return to Chat.',
+  reviewDescription: 'Select a multi-pass manuscript review. Enter uses the manuscript in the workspace and asks when several are present. A typed first line is a path; later lines are optional focus. Send starts the review; click again to return to Chat.',
+  papersDescription: 'Search the literature and return one merged list. Enter with an empty draft uses the manuscript title. Send starts the search; click again to return to Chat.',
+  referencesDescription: 'Audit a bibliography. Enter uses the .bib, RIS, or CSL file in the workspace and asks when several are present. A typed first line is that path; the second line is an optional manuscript. Send starts the check; click again to return to Chat.',
+  writeDescription: 'Compare an earlier manuscript with a revised one. Enter lists the .tex, .md, or .txt versions and asks which is earlier. Neither file is edited. Send starts the diff; click again to return to Chat.',
+  analyzeDescription: 'Freeze an analysis plan from the question. Enter with an empty draft uses the manuscript title. A slug may go on the first line. No command runs. Send starts the plan; click again to return to Chat.',
+  hypothesesDescription: 'Open a hypothesis tournament for a goal. Enter with an empty draft uses the manuscript title. A slug may go on the first line. No hypothesis text is written. Send starts the ledger; click again to return to Chat.',
   costNotice: 'Multi-step research uses extra time and tokens. Send starts one run.',
   costNoticeReview: 'A deep review reads the whole manuscript and can take several minutes. Auto uses the engine default (MID, two passes). Low, Medium, and High pass LOW, MID, and HIGH. Send starts one review.',
   costNoticePapers: 'Find Papers runs one literature search. Auto asks for the default 20 results. Low, Medium, and High ask for 10, 20, and 50. Send starts one search.',
@@ -28,8 +28,8 @@ const en = {
   costNoticeHypotheses: 'Generate Hypotheses opens a tournament ledger. Auto keeps the default cap of 5. Low, Medium, and High cap the set at 3, 5, and 8. No hypothesis text is written. Send starts one tournament.',
   loading: 'Checking tasks…', unavailable: 'Academic tasks are unavailable on this session’s preset.',
   planBlocked: 'Switch out of Plan mode before starting this task.',
-  hint: 'Enter the research question', hintReview: 'Enter the manuscript path', hintPapers: 'Enter what to find', hintReferences: 'Enter the bibliography path',
-  hintWrite: 'Enter the earlier path, then the revised path', hintAnalyze: 'Enter the analysis question', hintHypotheses: 'Enter the research goal',
+  hint: 'Enter a research question, or press Enter to use the manuscript title', hintReview: 'Enter a manuscript path, or press Enter to use the one in the workspace', hintPapers: 'Enter what to find, or press Enter to use the manuscript title', hintReferences: 'Enter a bibliography path, or press Enter to use the one in the workspace',
+  hintWrite: 'Enter the earlier path, then the revised path, or press Enter to choose versions', hintAnalyze: 'Enter the analysis question, or press Enter to use the manuscript title', hintHypotheses: 'Enter the research goal, or press Enter to use the manuscript title',
   attachments: 'Deep Research takes a text question. Remove attachments before sending.',
   attachmentsReview: 'Deep Review takes a manuscript path. Remove attachments before sending.',
   attachmentsPapers: 'Find Papers takes a search query. Remove attachments before sending.',
@@ -51,13 +51,13 @@ const zh = {
   startedWrite: '写作修订已启动', startedAnalyze: '数据分析已启动', startedHypotheses: '假设生成已启动',
   backgroundHint: '请在后台任务中查看实时状态',
   dismiss: '关闭',
-  researchDescription: '选择带引用的多步骤研究。发送后开始；再次点击返回普通聊天。',
-  reviewDescription: '选择多轮文稿评审。第一行是工作区路径，后续行是可选关注点。发送后开始；再次点击返回普通聊天。',
-  papersDescription: '检索文献并返回一份合并列表。发送后开始；再次点击返回普通聊天。',
-  referencesDescription: '审计参考文献。第一行是 .bib、RIS 或 CSL 路径，第二行是可选文稿。发送后开始；再次点击返回普通聊天。',
-  writeDescription: '比较修订前后的文稿。两行路径，.tex、.md 或 .txt。不会修改文件。发送后开始；再次点击返回普通聊天。',
-  analyzeDescription: '把问题冻结为分析计划。第一行可以是短标识。不会运行命令。发送后开始；再次点击返回普通聊天。',
-  hypothesesDescription: '为一个目标打开假设锦标赛。第一行可以是短标识。不会写下假设正文。发送后开始；再次点击返回普通聊天。',
+  researchDescription: '选择带引用的多步骤研究。草稿为空时回车使用文稿标题。发送后开始；再次点击返回普通聊天。',
+  reviewDescription: '选择多轮文稿评审。回车使用工作区中的文稿，有多份时会询问。输入的第一行是路径，后续行是可选关注点。发送后开始；再次点击返回普通聊天。',
+  papersDescription: '检索文献并返回一份合并列表。草稿为空时回车使用文稿标题。发送后开始；再次点击返回普通聊天。',
+  referencesDescription: '审计参考文献。回车使用工作区中的 .bib、RIS 或 CSL 文件，有多份时会询问。输入的第一行是该路径，第二行是可选文稿。发送后开始；再次点击返回普通聊天。',
+  writeDescription: '比较修订前后的文稿。回车列出 .tex、.md 或 .txt 版本并询问哪一份是旧稿。不会修改文件。发送后开始；再次点击返回普通聊天。',
+  analyzeDescription: '把问题冻结为分析计划。草稿为空时回车使用文稿标题。第一行可以是短标识。不会运行命令。发送后开始；再次点击返回普通聊天。',
+  hypothesesDescription: '为一个目标打开假设锦标赛。草稿为空时回车使用文稿标题。第一行可以是短标识。不会写下假设正文。发送后开始；再次点击返回普通聊天。',
   costNotice: '多步骤研究需要更多时间和 token。发送后开始一次研究。',
   costNoticeReview: '深度评审会通读整篇文稿，可能需要数分钟。自动使用引擎默认深度（MID，两轮）。低、中、高分别对应 LOW、MID、HIGH。发送后开始一次评审。',
   costNoticePapers: '查找论文会执行一次文献检索。自动使用默认的 20 条结果。低、中、高分别为 10、20、50 条。发送后开始一次检索。',
@@ -67,8 +67,8 @@ const zh = {
   costNoticeHypotheses: '生成假设会打开锦标赛账本。自动保持默认上限 5。低、中、高分别为 3、5、8。不会写下假设正文。发送后开始一次锦标赛。',
   loading: '正在检查任务…', unavailable: '此会话的预设不支持这些学术任务。',
   planBlocked: '开始此任务前请先退出计划模式。',
-  hint: '输入研究问题', hintReview: '输入文稿路径', hintPapers: '输入要查找的内容', hintReferences: '输入参考文献路径',
-  hintWrite: '先输入旧路径，再输入修订后路径', hintAnalyze: '输入分析问题', hintHypotheses: '输入研究目标',
+  hint: '输入研究问题，或直接回车使用文稿标题', hintReview: '输入文稿路径，或直接回车使用工作区中的文稿', hintPapers: '输入要查找的内容，或直接回车使用文稿标题', hintReferences: '输入参考文献路径，或直接回车使用工作区中的书目',
+  hintWrite: '先输入旧路径再输入修订后路径，或直接回车选择版本', hintAnalyze: '输入分析问题，或直接回车使用文稿标题', hintHypotheses: '输入研究目标，或直接回车使用文稿标题',
   attachments: '深度研究接受文本问题，请先移除附件。',
   attachmentsReview: '深度评审接受文稿路径，请先移除附件。',
   attachmentsPapers: '查找论文接受检索词，请先移除附件。',
@@ -126,9 +126,8 @@ export function applyTaskModes(ctx) {
       name: face.claim, token: `${taskToken(task)} `, hint: t(face.hint),
       async submit(prompt, _actx, attachments = []) {
         if (attachments.length) return { kind: 'error', text: t(face.attachments) }
-        if (!prompt.trim()) return { kind: 'error', text: t(face.empty) }
         // A retry is a new attempt, not a continuation of the previous receipt.
-        state.store.update({ lastTask: null, inTranscript: false })
+        state.store.update({ lastTask: null, error: null })
         const effort = state.store.getSnapshot().effort
         // Retrying a failed/lost acknowledgment reuses the same identity, not a second costly run.
         let request = state.store.getRequest()
@@ -163,16 +162,14 @@ export function applyTaskModes(ctx) {
         const runId = /Research run:\s*(\S+)/u.exec(receipt)?.[1] ?? /Review:\s*(\S+)/u.exec(receipt)?.[1] ?? null
         state.store.setRequest(null)
         // The task command returns at acceptance; the outer job keeps running.
-        // The dock card covers the gap until the transcript node paints.
+        // This card is the only start receipt, and it stays until the user closes it.
         state.store.update({
           effort: 'auto',
           error: null,
-          inTranscript: false,
-          lastTask: { task, prompt, effort, jobId, runId, startedAt: Date.now() },
+          lastTask: { task, prompt: displayPrompt(prompt, receipt), effort, jobId, runId, startedAt: Date.now() },
         })
         // A blank hero does not mount the transcript, and a command success is
-        // not a prompt, so the receipt stayed out of the chat until the next
-        // message. Open that same chat without sending a model turn.
+        // not a prompt. Open the chat without sending a model turn.
         revealSessionTranscript(ctx, sessionId)
         const started = face.started
         return { kind: 'success', text: `${started} started${runId ? ` (${runId})` : ''}${jobId ? ` · ${jobId}` : ''}. Follow progress in Background tasks.` }
@@ -268,12 +265,7 @@ export function applyTaskModes(ctx) {
 
   ctx.slots.inject('conversation.chat.commandview', () => ctx.slots.register({
     name: 'conversation.chat.commandview', key: TASK_COMMAND, locale: 'academicTasks',
-    inject: (sessionId) => {
-      const state = sessionState(sessionId)
-      return {
-        markInTranscript: () => { if (state.alive) state.store.update({ inTranscript: true }) },
-      }
-    },
+    inject: () => ({}),
   }, TaskCommandReceipt))
 }
 

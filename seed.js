@@ -157,6 +157,41 @@ const RELATED_SKILLS = [
   'systematic-review-ledger',
 ]
 
+// Skills whose installed copy must mention bestpaper-writing after this vendoring.
+const BESTPAPER_ROUTING = [
+  'academic-harness',
+  'abstract-writer',
+  'ah-write-unit',
+  'figure-designer',
+  'intro-drafter',
+  'paper-polish',
+  'paper-writer',
+  'scientific-figure-making',
+]
+
+const SCIENTIFIC_LITERATURE_ROUTING = [
+  'academic-search',
+  'citation-checker',
+  'deep-review',
+  'literature-researcher',
+  'paper-lookup',
+  'reference-audit',
+  'science-data',
+  'systematic-review-ledger',
+]
+
+const SCIWRITE_ROUTING = [
+  'academic-harness',
+  'abstract-writer',
+  'ah-write-unit',
+  'manuscript-editor',
+  'paper-polish',
+  'paper-writer',
+  'peer-reviewer',
+  'pre-submission-reviewer',
+  'remove-ai-signs',
+]
+
 const STALE_SKILLS = [
   { dir: 'runpod', stale: (text) => !text.includes('## API version') },
   { dir: 'modal', stale: (text) => !text.includes('modal-sdk') },
@@ -167,6 +202,12 @@ const STALE_SKILLS = [
   { dir: 'co-scientist-tournament', stale: (text) => !text.includes('as the direction of the reward') },
   ...SUPERVISOR_SKILLS.map((dir) => ({ dir, stale: (text) => !text.includes('Routing in Academic Harness') })),
   ...RELATED_SKILLS.map((dir) => ({ dir, stale: (text) => !text.includes('Supervisor-Skills') })),
+  { dir: 'bestpaper-writing', stale: (text) => !text.includes('Routing in Academic Harness') },
+  ...BESTPAPER_ROUTING.map((dir) => ({ dir, stale: (text) => !text.includes('bestpaper-writing') })),
+  { dir: 'scientific-literature', stale: (text) => !text.includes('Routing in Academic Harness') },
+  ...SCIENTIFIC_LITERATURE_ROUTING.map((dir) => ({ dir, stale: (text) => !text.includes('scientific-literature') })),
+  { dir: 'sciwrite', stale: (text) => !text.includes('Routing in Academic Harness') },
+  ...SCIWRITE_ROUTING.map((dir) => ({ dir, stale: (text) => !text.includes('sciwrite') })),
 ]
 
 function refreshStaleSkills(dest) {

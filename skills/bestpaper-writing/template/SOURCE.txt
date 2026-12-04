@@ -1,0 +1,11 @@
+Official CVPR 2027 LaTeX author kit, as redistributed by
+https://github.com/gulucaptain/Best-Paper-Writing-Skill
+at commit f10ba78efb1f9b6c79799acd884e73ef4d4e1145.
+
+The kit is the conference author template (cvpr.sty and the sample
+main.tex). Copyright stays with its authors. It is not covered by the
+CC BY 4.0 licence of the surrounding skill, and the MIT licence of
+academic-harness does not relicense it.
+
+Copied unchanged. The skill tells the agent to copy this directory
+into a working paper and not to edit these files.

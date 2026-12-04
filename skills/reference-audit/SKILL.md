@@ -36,7 +36,7 @@ metadata:
    so; treat that as unverified for anything newer than its date.
 4. A retracted reference carries the notice DOI. Remove it, or cite it explicitly as
    retracted when the retraction is the point.
-5. `citation-checker` (the specialist) is the next step when claim support matters.
+5. `citation-checker` (the specialist) is the next step when claim support matters. Load `scientific-literature` for that step: the audit `tier` separates a major existence failure from a minor metadata difference, and a claim is read only when an open-access or uploaded full text is in hand.
 
 ## Checking data and code availability
 

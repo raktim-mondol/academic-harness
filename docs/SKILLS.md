@@ -1,6 +1,6 @@
 # Skills
 
-Academic Harness bundles **791 skills** in `skills/`. They are shipped with the plugin, seeded for filesystem discovery, and loaded through DSH's `skill` tool — no separate checkout or setup.
+Academic Harness bundles **794 skills** in `skills/`. They are shipped with the plugin, seeded for filesystem discovery, and loaded through DSH's `skill` tool — no separate checkout or setup.
 
 ![Skill sources](assets/diagrams/skills-map.svg)
 
@@ -23,10 +23,12 @@ Scientific skills are vendored into `skills/` from open-source catalogues, bundl
 | First-party, distilled from Gottweis et al. / Ghareeb et al. 2026 | 1 skill | `generating-scientific-hypotheses` — literature-grounded hypothesis generation: search-checked novelty, ranked falsifiable cards (see [NOTICE](../NOTICE)) |
 | [`Paper2Agent`](https://github.com/jmiao24/Paper2Agent) | 3 vendored skills | `paper2agent` (router), `paper2skill`, and `paper2mcp` — turn a paper and/or its code repo into a reviewed paper skill and a tested FastMCP server. See [Paper agents](PAPERS.md#paper-agents-paper2agent) |
 | [`Supervisor-Skills`](https://github.com/HKUSTDial/Supervisor-Skills) | 12 research-lifecycle skills | Idea evaluation, paper planning and drafting, polishing, figure design, Draw.io reconstruction, pre-submission review, rebuttal guidance, deep research, benchmark papers, and the Vibe Research workflow. Licences are mixed: six CC BY 4.0, five CC BY-NC-SA 4.0 (non-commercial), one MIT — see [NOTICE](../NOTICE) |
+| [`Best-Paper-Writing-Skill`](https://github.com/gulucaptain/Best-Paper-Writing-Skill) | 1 skill | `bestpaper-writing` — CVPR/ICCV/NeurIPS award-paper title, abstract, introduction, method, experiments, and figure plans, plus draft checkers. CC BY 4.0, with MIT base passages, quoted exemplars, and the CVPR 2027 author kit — see [NOTICE](../NOTICE) |
+| [`sciwrite`](https://github.com/labarba/sciwrite) | 1 skill | `sciwrite` — six-pass writing review (clutter, verbs, paragraphs, terminology, numbers, abstract structure). CC BY 4.0, Lorena A. Barba — see [NOTICE](../NOTICE) |
 | [`AER-Skills`](https://github.com/brycewang-stanford/AER-Skills) | 16 vendored skills (MIT) | `aer-skills` (router, plus shared docs, examples and templates) and 15 `aer-*` sub-skills covering the AER / AER:Insights / AEJ manuscript lifecycle: topic selection, causal identification (DiD, IV, RDD, SCM, shift-share), pre-registration, robustness, drafting, AER-style tables, consistency audit, referee simulation, AEA replication deposits, submission preflight, and R&R rebuttals. Economics-specific; for other fields use `causal-inference-scientist` or the writing skills |
 | Local, adapted from Wikipedia's "Signs of AI writing" | 1 adapted skill | `remove-ai-signs` — density-based prose style editing: AI-ish vocabulary clusters, formulaic rhythm, hedging boilerplate; preserves meaning, numbers, and citations. A style pass, not a detector-evasion tool |
 
-The remaining first-party workflow, tool, notebook, compute, and specialist-brief skills bring the total on disk to 791.
+The remaining first-party workflow, tool, notebook, compute, and specialist-brief skills bring the total on disk to 794.
 
 ## Workflow and tool skills
 
@@ -74,6 +76,9 @@ The remaining first-party workflow, tool, notebook, compute, and specialist-brie
 | `remove-ai-signs` | Style editing for machine-sounding prose; it does not evade detection or remove provenance |
 | `scientific-figure-making`, `diagram-design`, `generating-scientific-hypotheses` | Figure and ideation workflows; see [Writing](WRITING.md#figures) and [Research](RESEARCH.md) |
 | `deep-research`, `idea-evaluator`, `tech-paper-template`, `benchmark-paper-template`, `intro-drafter`, `paper-writer`, `paper-polish`, `figure-designer`, `drawio-reconstruction`, `pre-submission-reviewer`, `rebuttal-guidance`, `vibe-research-workflow` | Supervisor-Skills paper lifecycle; see [Writing](WRITING.md#supervisor-skills-paper-lifecycle) and the [vendor source](../vendor/supervisor-skills/SOURCE.txt) |
+| `bestpaper-writing` | Award-paper drafting for CVPR, ICCV, and NeurIPS, with corpus checkers; see [Writing](WRITING.md#award-paper-drafting) and the [vendor source](../vendor/best-paper-writing/SOURCE.txt) |
+| `sciwrite` | Six-pass writing review of an existing scientific or engineering draft; see [Writing](WRITING.md#writing-quality-review) and the [vendor source](../vendor/sciwrite/SOURCE.txt) |
+| `scientific-literature` | Open-access paper fetch, two-tier citation checks, and dataset curation with verbatim provenance; see [Papers](PAPERS.md#download-a-paper) |
 
 The remaining specialist briefs are single-purpose skills for the `subagent` tool — abstract-writer, citation-checker, code-reviewer, data-validator, experiment-designer, paper-agent-builder, statistical-reviewer, and the rest of the roster listed in the system prompt.
 

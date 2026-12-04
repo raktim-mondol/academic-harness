@@ -25,6 +25,7 @@ import { appendNotebookEntryAt, notebookFile } from './notebook.js'
 import { escapeSourceTags, fenceMany, UNTRUSTED_RULE } from './untrusted-fence.js'
 import { withLock, writeJsonAtomic } from './store-lock.js'
 import { resolveWorkspacePath } from './workspace-path.js'
+import { resolveReviewToolPath } from './academic-task.js'
 import { resolveEnv } from './credential-env.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -3566,7 +3567,7 @@ async function runDeepReview(args = {}, exec = {}, ctx = null) {
   if (action === 'list') return actionList(cwd, args)
 
   requireActionPath(action, args)
-  const input = resolveInput(cwd, args.path)
+  const input = resolveInput(cwd, resolveReviewToolPath(cwd, action, args.path))
   if (action === 'review') return actionReview(args, exec, cwd, input, ctx)
   if (action === 'estimate') return actionEstimate(args, exec, cwd, input)
   if (action === 'pdf2md') return actionPdf2md(args, exec, cwd, input)
@@ -3602,6 +3603,7 @@ function renderReviewSummary(value) {
   }
   lines.push(`Questions for authors: ${value.questions ?? 0}; flagged citations: ${value.flagged_citations?.total ?? 0}`)
   if (value.job_id) lines.push(`Live progress: background job ${value.job_id} — expand it in the session header jobs panel.`)
+  if (value.dir) lines.push(`Markdown report: ${String(value.dir).replace(/\/$/u, '')}/review.md`)
   lines.push(`Stored under ${value.dir}. Full report: action "show" section "markdown"; findings are advisory.`)
   lines.push(EXPLORATORY_NOTE)
   const key = String(value.dir || '').split(/[\\/]/).filter(Boolean).pop()
@@ -3838,7 +3840,7 @@ export function apply(ctx) {
         enum: ACTIONS,
         description: 'review, estimate, pdf2md, verify_citations, status, show, compare, validity, score, or list. Default status.',
       },
-      path: { type: 'string', description: 'Workspace-relative manuscript path (PDF, TeX, Markdown, or text). Required for every action except list.' },
+      path: { type: 'string', description: 'Workspace-relative manuscript file, such as paper/main.pdf or paper/main.tex (.pdf, .tex, .md, or .txt). Required for every action except list. Pass the file path, never the user\'s instruction sentence.' },
       topology: {
         type: 'string',
         enum: TOPOLOGIES,

@@ -25,6 +25,8 @@ Start with PaperMemory when `mcp__papermemory__*` is available: run
 ingest the `.tex` / `.bib` tree first), then `mcp__papermemory__papermemory_cite` /
 `mcp__papermemory__papermemory_get` for each key. A cite hit with no verified claim has
 `supports_statement: false`; `cite_check` also reports `claim_gaps` and `unverified_cited`.
+For a bibliography, load `scientific-literature` first: existence is the audit `tier` (major or minor), and claim reading waits until that skill's entailment line is `allowed`. A paywalled or abstract-only source stays inconclusive. Do not log into a publisher.
+
 Keys missing from memory must be ingested or marked unverifiable, never invented. An empty
 search is only "no source" when its `empty_reason` is `no-match`; otherwise report the typed
 reason (`no-match-in-project`, `all-suppressed:*`, `absence-not-licensable`). `mcp__scite__*` still

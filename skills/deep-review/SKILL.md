@@ -167,7 +167,7 @@ deep_review action=show path=paper/main.pdf section=markdown max_chars=20000
 For each finding you accept: locate the quoted passage, decide the edit, and make
 it in the manuscript. Keep the engine's quote as the anchor; do not invent page
 numbers. Route statistical concerns to `statistical-reviewer`, citation support
-to `citation-checker`, and reporting items to `reporting_check`. After substantive
+to `citation-checker` through `scientific-literature` (existence tier, then claim support only on an open-access or uploaded full text), and reporting items to `reporting_check`. After substantive
 edits, `status` reports the stored review as stale; re-run only if the user wants
 a fresh review, and confirm the run again.
 

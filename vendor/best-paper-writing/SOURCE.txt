@@ -1,0 +1,37 @@
+Vendored from https://github.com/gulucaptain/Best-Paper-Writing-Skill
+Commit: f10ba78efb1f9b6c79799acd884e73ef4d4e1145
+Date: 2026-11-26
+Version: 1.2 (upstream CHANGELOG and SKILL.md)
+
+Copied into skills/bestpaper-writing/:
+- SKILL.md, NOTICE.md, LICENSE (CC BY 4.0, from the repository root),
+  LICENSE-base-skill, PAPER_LIST.md (from the repository root)
+- references/, scripts/, assets/, evals/, agents/openai.yaml
+- template/CVPR2027/ (official author kit; see template/SOURCE.txt)
+
+Not copied: data/, tools/, assets/ at the repository root (logo and
+workflow figures), install.sh, and the root READMEs. The checkers keep
+their corpus ranges inside the skill, so data/figure_stats.json is not
+required at runtime.
+
+Licences:
+- CC BY 4.0 for the original skill text, references, and scripts.
+  Copyright (c) 2026 the contributors of Best-Paper-Writing-Skill.
+  https://creativecommons.org/licenses/by/4.0/
+- MIT for the passages adapted from Master-cai/Research-Paper-Writing-Skills
+  (Copyright (c) 2026 Master-cai). See LICENSE-base-skill and NOTICE.md.
+- Exemplar quotations in references/exemplars/ stay with the paper authors
+  and are not under CC BY 4.0.
+- template/CVPR2027 stays with the CVPR author-kit authors.
+
+Local changes for this plugin:
+- Added license: CC-BY-4.0 to the SKILL.md frontmatter.
+- Added a Routing in Academic Harness section.
+- Pointed the corpus list at PAPER_LIST.md inside the skill folder.
+- Pointed references/latex-output.md at template/CVPR2027 inside the skill.
+- The routing section tells this plugin to run the scripts with uv run python.
+
+Reciprocal routing notes (the string bestpaper-writing) were added to:
+prompt.js, and the skills academic-harness, abstract-writer, ah-write-unit,
+figure-designer, intro-drafter, paper-polish, paper-writer, and
+scientific-figure-making.

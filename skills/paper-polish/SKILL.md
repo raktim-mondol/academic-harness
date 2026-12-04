@@ -43,6 +43,8 @@ said.
 
 - Use this for submission-quality, meaning-preserving polish: grammar, claim calibration, AI tone, and Chinese-to-English rewriting.
 - For a full adversarial edit, delegate the `manuscript-editor` specialist; for a mechanical AI-tone scan, use `remove-ai-signs`; for drafting rather than polishing, use `paper-writer` or `intro-drafter`.
+- For a CVPR, ICCV, or NeurIPS award-style draft, load `bestpaper-writing` before polishing. Do not delete a `[TODO]` that marks a missing number or citation, and do not add a dash to the title, abstract, or introduction.
+- For a six-pass writing review (clutter, verbs, paragraphs, terminology, numbers, abstract structure) that reports revisions and does not rewrite unless the author asks, load `sciwrite`.
 - Inside an `ah.yaml` project, use `ah-write-unit` for prose edits and the Academic Harness gate.
 
 ## The overriding rule: stay faithful to the author's meaning

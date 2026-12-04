@@ -22,4 +22,4 @@ A unit is one paragraph, float or display. The harness checks every edit by code
 
 ## Outside an ah.yaml project
 
-For non-LaTeX paper drafting, use the Supervisor-Skills suite (`paper-writer`, `intro-drafter`, `paper-polish`). This skill is active only inside an Academic Harness project.
+For non-LaTeX paper drafting, use the Supervisor-Skills suite (`paper-writer`, `intro-drafter`, `paper-polish`). For a CVPR, ICCV, or NeurIPS award-style pass, load `bestpaper-writing` for structure and its checkers. A `[TODO]` is not a finished unit: unresolved numbers stay out of the prose until a fact binds them. A writing-quality review may load `sciwrite` and suggest revisions; this skill still owns any edit inside the project. This skill is active only inside an Academic Harness project.

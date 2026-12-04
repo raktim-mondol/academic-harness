@@ -29,7 +29,7 @@ Adapted from the house style in Chen Liu's [figures4papers](https://github.com/C
 
 ## Related Supervisor-Skills
 
-For paper-level figure strategy and a design audit before rendering, load `figure-designer`. To reconstruct a raster reference as editable Draw.io, load `drawio-reconstruction`. This skill remains the renderer for real data.
+For paper-level figure strategy and a design audit before rendering, load `figure-designer`. To reconstruct a raster reference as editable Draw.io, load `drawio-reconstruction`. For an ML/CV award-paper schematic or figure plan, load `bestpaper-writing`. This skill remains the renderer for real data.
 
 ## References
 

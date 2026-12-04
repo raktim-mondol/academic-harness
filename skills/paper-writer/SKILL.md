@@ -66,6 +66,8 @@ see references/evidence-discipline.md.
 
 - Use this for evidence-gated drafting outside an `ah.yaml` project.
 - To edit existing prose, use `manuscript-editor`; for a submission-quality polish pass, use `paper-polish`; an Introduction belongs to `intro-drafter`.
+- For a CVPR, ICCV, or NeurIPS draft in the award-paper pattern, load `bestpaper-writing`. It may leave `[TODO]` where the author gave no number or citation. Use this skill when the prose must ship with zero placeholders.
+- When the prose already exists and the author wants a writing review rather than a new draft, load `sciwrite`.
 - Inside an `ah.yaml` project, use `academic-harness` and `ah-write-unit`; do not draft through this skill there.
 
 ## Capability check (run once per session)

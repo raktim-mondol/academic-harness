@@ -54,6 +54,7 @@ self-contained caption, honest axis ranges).
 
 - Use this to choose and audit a paper's Motivated Example, Solution Overview, and Results figures.
 - To render real data, use `scientific-figure-making`; for editorial HTML/SVG structural diagrams, use `diagram-design`; to rebuild a raster reference as editable Draw.io, use `drawio-reconstruction`.
+- For an ML/CV award-paper figure plan, TikZ schematic, or caption check, load `bestpaper-writing`. This skill still chooses the paradigm.
 - This skill designs and audits; it does not replace a renderer.
 
 ## Core procedure

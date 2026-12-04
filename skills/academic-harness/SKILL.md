@@ -32,7 +32,7 @@ You never close a finding. Only a later check that no longer fires marks it fixe
 
 ## Non-LaTeX paper work
 
-Outside an `ah.yaml` project, the Supervisor-Skills suite covers the paper lifecycle: `deep-research`, `idea-evaluator`, `tech-paper-template` or `benchmark-paper-template`, `intro-drafter`/`paper-writer`/`paper-polish`, `figure-designer`/`drawio-reconstruction`, `pre-submission-reviewer`, and `rebuttal-guidance`. Do not use this engine as a generic paper template when no `ah.yaml` exists; its tools return "not a project".
+Outside an `ah.yaml` project, the Supervisor-Skills suite covers the paper lifecycle: `deep-research`, `idea-evaluator`, `tech-paper-template` or `benchmark-paper-template`, `intro-drafter`/`paper-writer`/`paper-polish`, `figure-designer`/`drawio-reconstruction`, `pre-submission-reviewer`, and `rebuttal-guidance`. For a CVPR, ICCV, or NeurIPS award-style draft, load `bestpaper-writing`. Do not use this engine as a generic paper template when no `ah.yaml` exists; its tools return "not a project". Inside an `ah.yaml` project, do not leave a `[TODO]` from that skill in a gated unit. For a writing-quality review of an existing draft, load `sciwrite`; inside an `ah.yaml` project this engine still owns the prose.
 
 ## Tools
 

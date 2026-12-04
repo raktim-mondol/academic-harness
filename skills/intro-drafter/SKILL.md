@@ -65,6 +65,7 @@ See: references/evidence-discipline.md and references/prose-delivery.md
 
 - Use this for a paper Introduction.
 - For an abstract, summary, or lay explanation, use `abstract-writer`; for other sections, use `paper-writer`.
+- For a CVPR, ICCV, or NeurIPS introduction in the award-paper pattern, load `bestpaper-writing`.
 - Inside an `ah.yaml` project, use `academic-harness` and `ah-write-unit`; they own the outline, briefs, and gate.
 
 ## Pre-check: STEM or not
