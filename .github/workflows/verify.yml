@@ -25,7 +25,7 @@ permissions:
 jobs:
   boot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -75,13 +75,19 @@ jobs:
       - name: Check the MCP tool surface and plugin guidance
         run: PM_CLI="$(command -v papermemory)" node scripts/test-phase7.mjs
 
-      # The rewritten docx/pdf/pptx/xlsx skills drive these libraries; their unit
-      # tests (run by `npm test` through scripts/test-office-skills.mjs) skip any
-      # test whose library is missing, so install them to run all of it.
-      - name: Install the office-skill test dependencies
+      # Office skill tests skip a library that is missing, so install them.
+      # scripts/test-bestpaper-writing.mjs compiles the copied CVPR 2027 kit
+      # with pdflatex and reads the PDF with pdfinfo. pdfinfo is poppler-utils.
+      # pdflatex, the packages cvpr.sty loads, and the Times/Helvetica metrics
+      # (ptmb, phvb) come from these TeX packages. Without them the compile
+      # spawn returns a null status and that check fails.
+      - name: Install document test dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends poppler-utils
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            poppler-utils \
+            texlive-fonts-recommended \
+            texlive-latex-extra
           pip install python-docx openpyxl pypdf reportlab lxml python-pptx pdfplumber pandas pillow
 
       # Runs every scripts/test-*.mjs (see scripts/run-tests.mjs), so a new test
