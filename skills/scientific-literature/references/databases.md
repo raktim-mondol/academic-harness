@@ -13,6 +13,8 @@ Use the native tool. For a database in the unconnected list, say it is not conne
 | PubMed, Europe PMC, arXiv, bioRxiv, OpenAlex, Crossref, Semantic Scholar | the search tools in `academic-search` |
 | ClinicalTrials.gov | `clinicaltrials` |
 | openFDA | `openfda` |
+| Tumor cohort mutations, copy number, and clinical field names | `cbioportal` |
+| Curated cancer-variant evidence and assertions | `civic` |
 
 Not connected, so not a source you may cite from memory: AlphaGenome, ChEMBL, ClinVar, dbSNP, EMBL-EBI OLS, ENCODE cCREs, Ensembl, Foldseek, gnomAD, GTEx, Human Protein Atlas, InterPro, JASPAR, NCBI sequence fetch, Open Targets, Predicting the Past, a remote protein MSA or similarity search, PyMOL rendering, QuickGO, Reactome, STRING, UCSC conservation, UniBind.
 

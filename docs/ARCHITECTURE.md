@@ -20,7 +20,7 @@ The preset is a **standing composition**: it mounts once as a shared composition
 
 ![Capability map](assets/diagrams/capability-map.svg)
 
-The map covers the implemented phase 1–5 capabilities of the [human-directed research cycle](HUMAN-DIRECTED-RESEARCH-CYCLE-PLAN.md): scoped experiment comparisons, repeated-seed summaries, read-only branch views, the guided `research-cycle` template, and prior-art and figure-to-result handoffs. The [tool index](TOOLS.md) lists every registered tool, its scope, and the page that documents it.
+The map covers the implemented phase 1–5 capabilities of the [human-directed research cycle](HUMAN-DIRECTED-RESEARCH-CYCLE-PLAN.md): scoped experiment comparisons, repeated-seed summaries, read-only branch views, the guided `research-cycle` template, and prior-art and figure-to-result handoffs. Under reviews it also shows the clinical and molecular lookups: `clinicaltrials`, `openfda`, `drugsfda`, `opentargets`, `cbioportal`, and `civic`. A separate branch shows gene and protein lookup: `ensembl`, `proteinatlas`, `interpro`, `quickgo`, `ols`, and `antibodyregistry`. Another shows gene regulation: `jaspar`, `rfam`, `ucsc`, and `unibind`. A human-genetics branch shows `gnomad`, `gwascatalog`, `clingen`, `finngen`, and `bbj`. A gnomAD count is not a clinical classification. The [tool index](TOOLS.md) lists every registered tool, its scope, and the page that documents it.
 
 ## A request through the system
 
@@ -112,7 +112,7 @@ The SQLite store is PaperMemory's default. A standalone `papermemory` CLI, Grok,
 | Reproducible analysis and data | `analysis-run.js`, `analysis-store.js`, `experiment-log.js`, `experiment-store.js`, `dataset-get.js`, `data-profile.js`, `repro-package.js`, `repro-package-store.js`, `python-helpers/data_profile.py` |
 | Cross-ledger provenance | `provenance-audit.js`, `provenance-store.js` (read-only; joins the ledgers above and the AH claim sidecars) |
 | Study conduct, ethics, and grants | `preregister.js`, `preregister-store.js`, `causal-dag.js`, `causal-dag-store.js`, `causal-graph.js`, `design.js`, `design-store.js`, `ethics-protocol.js`, `ethics-protocol-store.js`, `deidentify.js`, `deidentify-store.js`, `dmp.js`, `dmp-store.js`, `grant-budget.js`, `grant-budget-store.js`, `python-helpers/grant_budget.py` |
-| Clinical, datasets, policy, audits | `clinicaltrials.js`, `openfda.js`, `dataset-search.js`, `journal-policy.js`, `funder-policy.js`, `grant-search.js`, `patent-search.js`, `power-analysis.js`, `stat-audit.js`, `figure-audit.js`, `figure-handoff.js`, `prior-art.js`, `repo-audit.js` |
+| Clinical, datasets, policy, audits | `clinicaltrials.js`, `openfda.js`, `drugsfda.js`, `opentargets.js`, `ensembl.js`, `proteinatlas.js`, `interpro.js`, `quickgo.js`, `ols.js`, `antibodyregistry.js`, `jaspar.js`, `rfam.js`, `ucsc.js`, `unibind.js`, `gnomad.js`, `gwascatalog.js`, `clingen.js`, `finngen.js`, `bbj.js`, `cbioportal.js`, `civic.js`, `dataset-search.js`, `journal-policy.js`, `funder-policy.js`, `grant-search.js`, `patent-search.js`, `power-analysis.js`, `stat-audit.js`, `figure-audit.js`, `figure-handoff.js`, `prior-art.js`, `repo-audit.js` |
 | Scientific data and toolkits | `science-source.js`, `science-sources/`, `science-toolkit-kit.js`, `chem-toolkit.js`, `seq-toolkit.js`, `structure-toolkit.js`, `python-helpers/` |
 | Workspace and notebook | `notebook.js`, `notebook-export.js`, `notebook-zip.js`, `zvec-grep.js`, `zvec-index.js`, `zvec-index-engine.js`, `fold-core.js`, `fold-text.js`, `scientific-result.js`, `zvec-grep-cli.js`, `zg-excludes.js` |
 | Shared helpers | `workflows.js` + `workflows.json` (research templates), `python-runtime.js`, `preset-ids.js`, `image-gen-config.js`, `rsi-bus.js` |
@@ -121,7 +121,7 @@ The SQLite store is PaperMemory's default. A standalone `papermemory` CLI, Grok,
 | Subagents | `subagent-models.js` + the preset's delegation rows |
 | RSI | `rsi.js`, `rsi-hooks.js`, `rsi-store.js`, `rsi-core.js`, `rsi-benchmark.js`, `academic-harness-rsi-cli.js`, [RSI.md](RSI.md) |
 | Web UI | `client/`, built to `lib/client.js` |
-| Skills | `skills/` (794 skills); see [Skills](SKILLS.md) |
+| Skills | `skills/` (800 skills); see [Skills](SKILLS.md) |
 
 Every server-side file is plain ESM JS — no build step. Only the Settings page (`client/`) is a browser bundle; see [Development](DEVELOPMENT.md).
 

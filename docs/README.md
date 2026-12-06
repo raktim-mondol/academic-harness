@@ -28,7 +28,7 @@ New here? Read [Install and run](INSTALL.md), then [Architecture](ARCHITECTURE.m
 | [Workspace, notebook, and folding](WORKSPACE.md) | zvec-grep, lab notebook, `scientific_result`, `fold_text`, templates, `sci_inspect` |
 | [Remote compute](COMPUTE.md) | `ssh_run`, `modal_run`, `runpod_run`, `vastai_run`, volumes, and the Modal/Runpod/Vast.ai skills |
 | [Agents and browsing](AGENTS.md) | Subagent model routing, specialist briefs, and browser automation |
-| [Skills](SKILLS.md) | The 794-skill catalogue, its sources, and workflow skills |
+| [Skills](SKILLS.md) | The 800-skill catalogue, its sources, and workflow skills |
 | [Identity and audit tools](IDENTITY-AND-AUDIT-TOOLS.md) | Author identity, OpenReview, grants, patents, prior-art triage, statistical/figure/repo audits, figure-to-result handoff, GROBID references |
 | [Local RSI](RSI.md) | The self-improvement loop, its seven layers, store, and evaluation honesty |
 
@@ -37,6 +37,7 @@ New here? Read [Install and run](INSTALL.md), then [Architecture](ARCHITECTURE.m
 | Page | What it covers |
 |---|---|
 | [Changelog](CHANGELOG.md) | Release notes from 0.18.0 onward |
+| [Claude Science folders](claude-science-plan.md) | Which life-science zip is done, which is next, and how each one becomes tools plus a skill |
 | [Development](DEVELOPMENT.md) | Build, tests, docs diagrams, bundle patch, repository layout |
 | [Human-directed research cycle](HUMAN-DIRECTED-RESEARCH-CYCLE-PLAN.md) | The implemented phase 1–5 plan: scoped experiment comparisons, repeated-seed summaries, read-only branch views, the guided `research-cycle` template, and prior-art/figure handoffs |
 | [ScientistTwo roadmap](SCIENTISTTWO-ROADMAP.md) | Which paper mechanisms are being folded into the tools, phase by phase, and what is deliberately not ported |

@@ -1,0 +1,91 @@
+# Claude Science folders
+
+Work through `claude-science/*.zip` one folder at a time. Stop and ask before the next folder.
+
+The zips are Anthropic skill packages (`LicenseRef-Anthropic`). Do not copy their `SKILL.md` text, Python clients, or the Claude Science binaries (`cs-bridge`, `cs-compute`, `cs-installer`). Read each zip to see which public services it calls, check those APIs on the web, and implement the missing calls as Academic Harness tools. Write a short skill, in this repo's own words, that only says which tool to call.
+
+## How to add a folder
+
+1. List the zip. Note each service under `skills/*/services/` and the calls in `docs/`.
+2. Compare with the tools already registered (`docs/TOOLS.md`, `docs/SCIENCE-DATA.md`). Extend a tool that already covers the service. Add a new tool only for a service that has no tool.
+3. One service is one tool (`cbioportal`, `civic`). The zip's display name is the skill (`cancer-genomics`), not a second client.
+4. If the new tool is a lookup someone would start from a general question, add a keyword in `suggestByKeywords` in `literature-search.js` so `literature_search` suggests it. Do not leave it reachable only from the new skill. PubMed is already a source of `literature_search`. `cbioportal`, `civic`, `grant_search`, and `clinicaltrials` are already suggestions.
+5. Register the tool the same way as `cbioportal.js`: `package.json` `exports` and `files`, `presets/academic-harness/agent.cordis.yml`, and `cordis.patch.yml`.
+6. Add a node fixture that mocks `fetchJson`. Do not run Python.
+7. Update the README, `docs/README.md`, `docs/TOOLS.md`, and the guide that owns the tool (`docs/SEARCH.md`, `docs/SCIENCE-DATA.md`, or `docs/RESEARCH.md`).
+8. A new skill directory changes the catalogue count. Today it is **800**. Bump that number in `README.md`, `docs/README.md`, `docs/SKILLS.md`, `docs/ARCHITECTURE.md`, `docs/AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/legal/skill-licence-brief.md`, `docs/diagrams/capability-map.mmd`, `docs/diagrams/skills-map.mmd`, `docs/assets/diagrams/capability-map.svg`, `docs/assets/diagrams/skills-map.svg`, `scripts/test-phase7.mjs`, and `scripts/test-academic-harness.mjs`. Leave the historical "794" sentence in `docs/CHANGELOG.md`.
+9. If the prompt or a core skill says ``load `skill-name` ``, run `node scripts/build-skills-core.mjs` so `skills-core.json` matches.
+10. Mark the folder done in the table below before asking to start the next one.
+
+## Done
+
+| Folder | What landed |
+|---|---|
+| Biomedical literature | `pubmed_search` already searched Europe PMC and NCBI. Added `action: "lookup"` (up to 25 PMIDs, PMCIDs, or DOIs, with abstracts) and `action: "citations"` (Europe PMC's MEDLINE citing list). A zero-hit NCBI search returns `query_translation`. Topic preprints stay `preprints: true`. bioRxiv date or DOI browse stays `domain_search`. |
+| Cancer genomics | Tools `cbioportal` (studies, study, mutations, frequency, discrete copy number, clinical field names) and `civic` (gene, variants, evidence, assertions, profiles, diseases, therapies). Skill `cancer-genomics` is the call order. `literature_search` suggests both from the query. ClinicalTrials.gov and PubMed were already tools. |
+| Claude Science | Skill `claude-science` routes analysis, literature, citation checks, long PDFs, and funding searches onto tools already here (`analysis_run`, `literature_search`, `citation`, `integrity_check`, `paper_fold`, `pdf_to_markdown`, `grant_search`, `repro_package`). The cell runner and example datasets were not vendored. `grant_search` on Grants.gov now accepts an opportunity number, an Assistance Listing number, agency codes, and status, and returns facet counts plus the HHS non-endorsement notice. |
+| Drug research | Tools `drugsfda` (search, one application, counts, classes, ingredient-set equivalents, dataset totals) and `opentargets` (search, disease targets, known drugs, one drug's mechanisms, one gene's diseases, an evidence sample). `openfda` `drug/label` now keeps the warning sections a label has, the application numbers, and optional section text. Skill `drug-research` is the call order, including the indication sequence. `literature_search` suggests `opentargets` and `drugsfda`. ClinicalTrials.gov was already a tool. |
+| Gene and protein lookup | `science_source` `resolve` now maps a UniProt accession to an Ensembl gene id and an NCBI GeneID. Europe PMC batch abstracts stayed on `pubmed_search` `lookup`. New tools: `ensembl` (lookup, cross-references, orthologs, sequence, region overlap, one variant consequence), `proteinatlas`, `interpro`, `quickgo`, `ols`, and `antibodyregistry`. MyGene and a bulk BioMart table were not added. Skill `gene-protein-lookup` is the call order. `literature_search` suggests the new tools from the wording. |
+| Gene regulation | Tools `jaspar` (motif search and one versioned matrix), `rfam` (one RNA family record; alignment and covariance model not downloaded), `ucsc` (sequence, chromosome sizes, filtered track names, a track slice), and `unibind` (datasets and hub sites in a window). UCSC coordinates are 0-based and half-open. No hg19 UniBind hub. Skill `gene-regulation` is the call order. `literature_search` suggests the four tools from the wording. |
+| Human genetics | Tools `gnomad` (variant, rsID search, gene list, constraint), `gwascatalog`, `clingen`, `finngen` (r12), and `bbj`. A gnomAD count is not a clinical classification. Skill `human-genetics` is the call order. `literature_search` suggests `gnomad` for a population allele frequency. |
+
+## Still to do
+
+Do these in order.
+
+### 1. Omics datasets
+
+Zip: `claude-science/Omics datasets-v18.zip`. Skill name: `sci-bio-omics-datasets`.
+
+Services to add: NCBI GEO, ArrayExpress, PRIDE, MetaboLights, MGnify. `dataset_search` is DataCite, Zenodo, and Figshare, not these archives. A GEO or PRIDE hit should stay a dataset record, not a paper.
+
+Skill: `omics-datasets`. Suggest the new tool from `literature_search` when the query asks for a deposited omics dataset.
+
+### 2. Pathways
+
+Zip: `claude-science/Pathways-v18.zip`. Skill name: `sci-bio-pathways`.
+
+Services to add: Reactome, STRING, IntAct, Complex Portal. None are `science_source` adapters.
+
+Skill: `pathways`.
+
+### 3. Protein design
+
+Zip: `claude-science/Protein design-v16.zip`. Skill name: `sci-biochem-protein-design`.
+
+This zip is documentation for ProteinMPNN, LigandMPNN, and SolubleMPNN, not a database client. Do not vendor model weights. A skill may name the public repositories and the inputs they take (a structure file, a chain). Do not add a design pipeline for a pathogen, a toxin, or a way around a biosecurity check. If the only missing piece is that warning plus pointers, the skill is enough and no tool is required.
+
+### 4. Protein structure
+
+Zip: `claude-science/Protein structure-v20.zip`. Skill name: `sci-biochem-protein-structure`.
+
+| Service | Already here | Still to add |
+|---|---|---|
+| RCSB PDB | `science_source` source `rcsb-pdb` | Compare the zip's search and entry calls. Extend the adapter when a call is missing. |
+| AlphaFold DB | `science_source` source `alphafold` | Same. An AlphaFold model stays a prediction. |
+| EMDB | No | New tool for map and entry lookup. |
+
+Skill: `protein-structure`. Local geometry stays `structure_toolkit`.
+
+### 5. Single cell
+
+Zip: `claude-science/Single cell-v19.zip`. Skill name: `sci-bio-single-cell`.
+
+Services: CELLxGENE CellGuide, GTEx portal, scvi-tools. CellGuide and GTEx are web APIs and can be tools. scvi-tools is a Python library for analysis; point at it from the skill and do not add a second trainer. `analysis_run` remains the way a local command is recorded.
+
+Skill: `single-cell`.
+
+### 6. Small molecules
+
+Zip: `claude-science/Small molecules-v20.zip`. Skill name: `sci-chem-small-molecules`.
+
+| Service | Already here | Still to add |
+|---|---|---|
+| PubChem | `science_source` source `pubchem` | Extend the adapter if the zip's similarity or property calls are missing. |
+| ChEBI, BindingDB, Rhea, ZINC | No | New tools. Confirm each API on the web. ZINC and docking catalogs are lookups, not a docking run. |
+
+Local chemistry stays `chem_toolkit`. Skill: `small-molecules`.
+
+## After the last folder
+
+Say which services became tools, which were only skills, and which were already covered. Do not start a new zip in the same turn.

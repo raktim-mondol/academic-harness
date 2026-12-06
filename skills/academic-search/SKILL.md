@@ -14,6 +14,10 @@ Academic Harness exposes native search tools. Pick by the question, not by the n
 | Question | Tool |
 |---|---|
 | Find papers on a topic | `literature_search` (one clean ranked list), then `openalex_search` / `s2_search` / `pubmed_search` / `arxiv_search` for source-specific filters |
+| Biomedical papers, a PMID, or a preprint on a life-science topic | `pubmed_search`. Two to five content terms. `preprints: true` for bioRxiv/medRxiv by topic |
+| Abstracts for a list of PMIDs, PMCIDs, or DOIs | `pubmed_search` with `action: "lookup"` and `ids` (max 25) |
+| Which MEDLINE papers cite this PMID, PMCID, or DOI | `pubmed_search` with `action: "citations"`. Cross-field trails stay on `openalex_citations` |
+| A bioRxiv or medRxiv preprint by date or DOI, or its published version | `domain_search` with `source: "biorxiv"` (`browse`, `doi`, `published`). That API does not search by topic |
 | Which journal/venue, and how does it rank? | `journal_search` (`action: "search"`) |
 | Which venue fits this manuscript? | `journal_search` (`action: "match"`) with title/keywords/constraints; fit is advisory, and venue signals need manual due diligence |
 | Is this venue OA / what may I self-archive? | `journal_policy` |
@@ -25,6 +29,11 @@ Academic Harness exposes native search tools. Pick by the question, not by the n
 | Save and ingest the PDF | `paper_download` |
 | Read a whole paper already on disk | `paper_fold` / `pdf_to_markdown` |
 | What sources and keys are available? | `database_catalog` |
+| How often a gene is altered in a tumor cohort, or whether a cancer variant has curated clinical evidence | `cbioportal` and `civic`, including when `literature_search` lists them under `suggested_tools`. Load `cancer-genomics` for the order of calls |
+| An FDA application, a label, a drug target, or the drugs recorded for a disease | `drugsfda`, `openfda`, and `opentargets`, including when `literature_search` lists them under `suggested_tools`. Load `drug-research` for the order of calls |
+| A gene id, tissue expression, a protein domain, a GO annotation, an ontology term, or an antibody RRID | `ensembl`, `proteinatlas`, `interpro`, `quickgo`, `ols`, and `antibodyregistry`, including when `literature_search` lists them under `suggested_tools`. A UniProt entry stays on `science_source`. Load `gene-protein-lookup` for the order of calls |
+| A transcription-factor motif, an RNA family, a genome-browser track, or called binding sites | `jaspar`, `rfam`, `ucsc`, and `unibind`, including when `literature_search` lists them under `suggested_tools`. Load `gene-regulation` for the order of calls |
+| A number from the user's data, a checked literature answer, a funding search, or a long PDF | Load `claude-science` |
 
 ## Keyless first
 

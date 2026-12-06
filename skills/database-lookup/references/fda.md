@@ -1,5 +1,7 @@
 # OpenFDA API
 
+Applications are the `drugsfda` tool. Labels, adverse events, and recalls are the `openfda` tool. Use those when they are in the session.
+
 ## Base URL
 ```
 https://api.fda.gov

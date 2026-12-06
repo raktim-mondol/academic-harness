@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { apply as applyAuthor, normalizeOrcidRecord, normalizeOrcidSearch, normalizeRor, runAuthorLookup } from '../author-lookup.js'
 import { apply as applyOpenReview, normalizeReview, normalizeSubmission, runOpenReview } from '../openreview.js'
 import { apply as applyCoscVerify } from '../coscientist-verify.js'
-import { buildEuropePmcQuery, runPubMedSearch } from '../pubmed-search.js'
+import { buildEuropePmcIdQuery, buildEuropePmcQuery, runPubMedSearch } from '../pubmed-search.js'
 import { chooseSources, parseSources } from '../literature-search.js'
 import { runDatasetSearch } from '../dataset-search.js'
 
@@ -257,6 +257,84 @@ assert.equal(buildEuropePmcQuery('GLP-1 obesity', false), 'GLP-1 obesity')
 {
   const data = await runPubMedSearch({ query: 'x', source: 'ncbi', preprints: true }, { signal: null })
   assert.match(data.error, /Europe PMC only/)
+}
+
+assert.equal(
+  buildEuropePmcIdQuery(['123', 'PMC9', '10.1038/nature12373', 'PMID:123']).query,
+  '(EXT_ID:123 AND SRC:MED) OR PMCID:PMC9 OR DOI:"10.1038/nature12373"',
+)
+assert.equal(buildEuropePmcIdQuery(['123', 'PMID:123']).count, 1)
+assert.deepEqual(buildEuropePmcIdQuery(['nope']).unrecognized, ['nope'])
+
+{
+  const data = await runPubMedSearch({ action: 'citations' }, { signal: null })
+  assert.match(data.error, /pmid, pmcid, or doi/)
+}
+{
+  const data = await runPubMedSearch({ action: 'lookup' }, { signal: null })
+  assert.match(data.error, /ids/)
+}
+{
+  const data = await runPubMedSearch({ action: 'lookup', ids: Array.from({ length: 26 }, (_, i) => String(i + 1)) }, { signal: null })
+  assert.match(data.error, /25/)
+}
+{
+  const data = await runPubMedSearch({ action: 'lookup', source: 'ncbi', ids: ['123'] }, { signal: null })
+  assert.match(data.error, /Europe PMC only/)
+}
+{
+  const calls = []
+  const data = await runPubMedSearch({ action: 'citations', doi: '10.1038/nature12373', page_size: 2 }, { signal: null }, {
+    fetchJson: async (url) => {
+      calls.push(url)
+      if (url.includes('/search?')) {
+        return {
+          ok: true,
+          status: 200,
+          data: { hitCount: 1, resultList: { result: { id: '23792562', pmid: '23792562', source: 'MED', title: 'Seed', authorString: 'A' } } },
+        }
+      }
+      return {
+        ok: true,
+        status: 200,
+        data: { hitCount: 1, citationList: { citation: { id: '999', source: 'MED', title: 'Citer', authorString: 'B', journalAbbreviation: 'Nature', pubYear: '2020', doi: '10.1/citer' } } },
+      }
+    },
+  })
+  assert.equal(data.cited.id, '23792562')
+  assert.equal(data.results.length, 1)
+  assert.equal(data.results[0].title, 'Citer')
+  assert.equal(data.results[0].venue, 'Nature')
+  assert.match(calls[0], /DOI/)
+  assert.match(calls[1], /\/MED\/23792562\/citations/)
+  assert.match(calls[1], /pageSize=2/)
+}
+{
+  const data = await runPubMedSearch({ action: 'lookup', ids: ['123', 'not-an-id'] }, { signal: null }, {
+    fetchJson: async (url) => {
+      assert.match(url, /EXT_ID%3A123|EXT_ID:123/)
+      assert.match(url, /resultType=core/)
+      return {
+        ok: true,
+        status: 200,
+        data: { hitCount: 1, resultList: { result: [{ id: '123', pmid: '123', title: 'One', abstractText: 'Abs', authorString: 'A' }] } },
+      }
+    },
+  })
+  assert.equal(data.action, 'lookup')
+  assert.equal(data.results[0].abstract, 'Abs')
+  assert.deepEqual(data.unrecognized, ['not-an-id'])
+}
+{
+  const data = await runPubMedSearch({ query: 'brca', source: 'ncbi' }, { signal: null }, {
+    resolveEnv: async () => null,
+    fetchJson: async (url) => {
+      assert.match(url, /esearch/)
+      return { ok: true, status: 200, data: { esearchresult: { count: '0', idlist: [], querytranslation: 'brca[All Fields]' } } }
+    },
+  })
+  assert.equal(data.hit_count, 0)
+  assert.equal(data.query_translation, 'brca[All Fields]')
 }
 
 /* ------------------------------------------------------- registry key headers */

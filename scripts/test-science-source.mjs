@@ -18,7 +18,11 @@ const UNIPROT_ENTRY = {
   proteinDescription: { recommendedName: { fullName: { value: 'Hemoglobin subunit alpha' } } },
   sequence: { length: 142, molWeight: 15258, md5: 'ABC', value: 'VLSPADKTNV' },
   comments: [{ commentType: 'FUNCTION', texts: [{ value: 'Involved in oxygen transport.' }] }],
-  uniProtKBCrossReferences: [{ database: 'PDB', id: '1A00' }, { database: 'PDB', id: '4HHB' }, { database: 'Pfam', id: 'PF00042' }],
+  uniProtKBCrossReferences: [
+    { database: 'PDB', id: '1A00' }, { database: 'PDB', id: '4HHB' }, { database: 'Pfam', id: 'PF00042' },
+    { database: 'Ensembl', id: 'ENST00000000000', properties: [{ key: 'GeneId', value: 'ENSG00000206172.1' }] },
+    { database: 'GeneID', id: '3039' },
+  ],
 }
 const calls = []
 function fakeFetchJson(url, options = {}) {
@@ -108,7 +112,9 @@ try {
   const toPdb = await call({ action: 'resolve', source: 'uniprot', id: 'P69905', to: 'rcsb-pdb' })
   eq(toPdb.ids, ['1A00', '4HHB'], 'uniprot -> pdb uses cross-references')
   eq((await call({ action: 'resolve', source: 'uniprot', id: 'P69905', to: 'alphafold' })).ids, ['P69905'], 'uniprot -> alphafold')
-  eq((await call({ action: 'resolve', source: 'uniprot', id: 'P69905', to: 'ensembl' })).state, 'not_supported', 'unmapped target')
+  eq((await call({ action: 'resolve', source: 'uniprot', id: 'P69905', to: 'ensembl' })).ids, ['ENSG00000206172'], 'uniprot -> ensembl gene')
+  eq((await call({ action: 'resolve', source: 'uniprot', id: 'P69905', to: 'entrez' })).ids, ['3039'], 'uniprot -> entrez')
+  eq((await call({ action: 'resolve', source: 'uniprot', id: 'P69905', to: 'chembl' })).state, 'not_supported', 'unmapped target')
   eq((await call({ action: 'resolve', source: 'rcsb-pdb', id: '4HHB', to: 'uniprot' })).state, 'not_supported', 'adapter without resolve')
   eq((await call({ action: 'resolve', source: 'pubchem', id: '2244', to: 'inchikey' })).ids, ['BSYNRYMUTXBXSQ-UHFFFAOYSA-N'], 'pubchem cid -> inchikey')
 

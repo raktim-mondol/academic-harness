@@ -181,7 +181,7 @@ export function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'science_source',
     description: [
-      'Query scientific databases through one interface: UniProt (proteins), RCSB PDB (experimental structures), AlphaFold DB (predicted structures), and PubChem (compounds). `catalog` lists sources, capabilities, rate limits, and licenses. `search` and `get` return normalized records, each with source, id, url, retrieved_at, license, and the endpoint called. `resolve` maps identifiers where a stable mapping exists (UniProt→PDB, UniProt→AlphaFold, PubChem CID→InChIKey). `fetch` retrieves a raw file or record from the source\'s own hosts with a size cap, and `save_to` writes it inside the workspace (for structure_toolkit) with a hashed entry in `.dsh/science/retrievals.jsonl`.',
+      'Query scientific databases through one interface: UniProt (proteins), RCSB PDB (experimental structures), AlphaFold DB (predicted structures), and PubChem (compounds). `catalog` lists sources, capabilities, rate limits, and licenses. `search` and `get` return normalized records, each with source, id, url, retrieved_at, license, and the endpoint called. `resolve` maps identifiers where a stable mapping exists (UniProt→PDB, UniProt→AlphaFold, UniProt→Ensembl gene, UniProt→NCBI GeneID, PubChem CID→InChIKey). `fetch` retrieves a raw file or record from the source\'s own hosts with a size cap, and `save_to` writes it inside the workspace (for structure_toolkit) with a hashed entry in `.dsh/science/retrievals.jsonl`.',
       'Read-only and keyless. A failure is a named state (not_found, rate_limited, provider_blocked, unavailable, not_supported, size_limit_exceeded), never a guessed value; an empty search is not proof of absence. AlphaFold records are predictions, not experiments. Reported figures belong to the source and its stated license; cite the database and the retrieval date.',
     ].join(' '),
     parameters: {
@@ -189,7 +189,7 @@ export function apply(ctx) {
       source: { type: 'string', enum: ADAPTERS.map((a) => a.id), description: 'Source id (all actions except catalog).' },
       query: { type: 'string', description: 'search: free text (a protein name, gene, PDB keyword, or compound name).' },
       id: { type: 'string', description: 'get/resolve/fetch: source identifier (UniProt accession, PDB id, PubChem CID).' },
-      to: { type: 'string', description: 'resolve: target (rcsb-pdb, alphafold, inchikey).' },
+      to: { type: 'string', description: 'resolve: target (rcsb-pdb, alphafold, ensembl, entrez, inchikey).' },
       limit: { type: 'number', description: 'search: max records, 1-25 (default 10).' },
       include_sequence: { type: 'boolean', description: 'get (uniprot): include the full sequence (default false).' },
       url: { type: 'string', description: 'fetch: an https URL on the source\'s own hosts.' },

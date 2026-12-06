@@ -14,6 +14,18 @@ const ENDPOINTS = [
   'drug/event', 'drug/enforcement', 'device/event', 'device/510k', 'drug/label', 'food/event',
 ]
 const MAX_RESULTS = 100
+const WARNING_SECTIONS = [
+  'boxed_warning', 'warnings', 'warnings_and_cautions', 'contraindications', 'precautions',
+  'general_precautions', 'adverse_reactions', 'drug_interactions', 'do_not_use', 'stop_use',
+  'ask_doctor', 'ask_doctor_or_pharmacist', 'when_using',
+]
+const LABEL_SECTIONS = new Set([
+  ...WARNING_SECTIONS,
+  'indications_and_usage', 'dosage_and_administration', 'overdosage', 'storage_and_handling',
+  'use_in_specific_populations', 'clinical_pharmacology', 'mechanism_of_action',
+  'pharmacokinetics', 'description', 'how_supplied', 'information_for_patients',
+  'spl_product_data_elements', 'nursing_mothers',
+])
 
 function first(value) {
   if (Array.isArray(value)) return value.find((item) => item != null && item !== '') ?? null
@@ -29,6 +41,31 @@ function cap(value, chars = 500) {
 function list(value, limit = 8) {
   if (!Array.isArray(value)) return []
   return value.filter((item) => item != null && item !== '').slice(0, limit)
+}
+
+function sectionPresent(row, name) {
+  const value = row?.[name]
+  if (Array.isArray(value)) return value.some((item) => String(item || '').trim())
+  return Boolean(String(value || '').trim())
+}
+
+function sectionText(row, name) {
+  const value = row?.[name]
+  if (Array.isArray(value)) return cap(value.filter((item) => item != null && item !== '').join('\n\n'), 800)
+  return cap(value, 800)
+}
+
+function labelSections(value) {
+  if (value == null || value === '') return null
+  const items = Array.isArray(value) ? value : [value]
+  const names = []
+  for (const item of items) {
+    const name = String(item || '').trim()
+    if (!name) return { error: 'sections entries must be non-empty' }
+    if (!LABEL_SECTIONS.has(name)) return { error: `unknown label section ${name}` }
+    names.push(name)
+  }
+  return { names }
 }
 
 const NORMALIZERS = {
@@ -83,19 +120,32 @@ const NORMALIZERS = {
     advisory_committee: row.advisory_committee_description || null,
     summary: row.statement_or_summary ? cap(row.statement_or_summary, 200) : null,
   }),
-  'drug/label': (row) => {
+  'drug/label': (row, sections) => {
     const openfda = row.openfda || {}
-    return {
+    const record = {
       id: row.id || null,
       set_id: row.set_id || null,
+      spl_version: row.version ?? null,
       effective_time: row.effective_time || null,
       brand_name: first(openfda.brand_name),
+      brand_names: list(openfda.brand_name),
       generic_name: first(openfda.generic_name),
+      generic_names: list(openfda.generic_name),
+      substance_name: list(openfda.substance_name),
       manufacturer: first(openfda.manufacturer_name),
+      manufacturers: list(openfda.manufacturer_name),
+      route: list(openfda.route),
       product_type: first(openfda.product_type),
+      application_number: list(openfda.application_number),
+      has_boxed_warning: sectionPresent(row, 'boxed_warning'),
+      warning_sections_present: WARNING_SECTIONS.filter((name) => sectionPresent(row, name)),
       indications: cap(first(row.indications_and_usage), 600),
-      warnings: cap(first(row.warnings), 600),
+      warnings: cap(first(row.warnings) || first(row.warnings_and_cautions), 600),
     }
+    if (sections) {
+      for (const name of sections) record[name] = sectionText(row, name)
+    }
+    return record
   },
   'food/event': (row) => {
     const consumer = row.consumer || {}
@@ -134,6 +184,12 @@ export async function runOpenFda(args, exec, deps = {}) {
   if (!String(args.search || '').trim()) {
     return { error: 'give an openFDA search expression, e.g. patient.drug.medicinalproduct:"aspirin"' }
   }
+  const requestedSections = endpoint === 'drug/label' ? labelSections(args.sections) : null
+  if (args.sections != null && args.sections !== '' && endpoint !== 'drug/label') {
+    return { error: 'sections is only for endpoint drug/label' }
+  }
+  if (requestedSections?.error) return { error: requestedSections.error }
+  const sections = requestedSections?.names || null
   const key = await readEnv('OPENFDA_API_KEY')
   const limiter = getLimiter('openfda', { minIntervalMs: key ? 250 : 1000 })
   const url = endpointUrl(endpoint, args, key)
@@ -158,7 +214,8 @@ export async function runOpenFda(args, exec, deps = {}) {
     skip: result.data?.meta?.results?.skip ?? 0,
     limit: result.data?.meta?.results?.limit ?? rows.length,
     last_updated: result.data?.meta?.last_updated || null,
-    results: rows.map(normalize),
+    results: rows.map((row) => normalize(row, sections)),
+    ...(sections ? { sections_not_found: sections.filter((name) => rows.every((row) => !sectionPresent(row, name))) } : {}),
     source_url: url.replace(/([?&])api_key=[^&]*&?/, '$1').replace(/[?&]$/, ''),
   }
 }
@@ -197,6 +254,8 @@ function describeRow(endpoint, row) {
         `${row.effective_time || 'date?'}${row.product_type ? ` · ${row.product_type}` : ''}`,
         row.brand_name || row.generic_name ? `   ${[row.brand_name, row.generic_name].filter(Boolean).join(' — ')}` : null,
         row.manufacturer ? `   Manufacturer: ${row.manufacturer}` : null,
+        row.has_boxed_warning ? '   Boxed warning: present' : null,
+        row.application_number?.length ? `   Application: ${row.application_number.join('; ')}` : null,
         row.indications ? `   Indications: ${row.indications}` : null,
       ]
     case 'food/event':
@@ -233,7 +292,7 @@ export function apply(ctx) {
     name: 'openfda',
     description: [
       'Query openFDA for drug and device adverse events, recalls, 510(k) clearances, drug labels, and food adverse events.',
-      'Pick an `endpoint` and pass an openFDA `search` expression unchanged, e.g. `patient.drug.medicinalproduct:"semaglutide"` on drug/event, `classification:"Class I"` on drug/enforcement, `device_name:"infusion pump"` on device/510k. Results include the source query URL for verification.',
+      'Pick an `endpoint` and pass an openFDA `search` expression unchanged, e.g. `patient.drug.medicinalproduct:"semaglutide"` on drug/event, `classification:"Class I"` on drug/enforcement, `device_name:"infusion pump"` on device/510k. A drug/label record names the warning sections it has and whether a boxed warning is present. Pass `sections` on drug/label to include the text of those sections. Drugs@FDA applications are the drugsfda tool, not this one.',
       'Free and keyless; OPENFDA_API_KEY is optional and raises the rate limit (`429` means the quota is exhausted). A no-match search returns an empty result, not an error. Informational only: it is not medical or legal advice, and it is not a literature search.',
     ].join(' '),
     parameters: {
@@ -249,6 +308,11 @@ export function apply(ctx) {
       limit: { type: 'number', description: 'Records per page, 1-100. Default 10.' },
       skip: { type: 'number', description: 'Pagination offset.' },
       sort: { type: 'string', description: 'Sort expression, e.g. receivedate:desc.' },
+      sections: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'drug/label only. Section names whose text to include, such as boxed_warning, dosage_and_administration, or warnings_and_cautions. Absence of a section on one label is not proof the drug lacks it.',
+      },
     },
     output: {
       schema: { type: 'json' },

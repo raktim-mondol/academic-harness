@@ -739,6 +739,60 @@
           - id: openfda
             name: academic-harness/openfda
 
+          # Tumor cohorts and curated cancer-variant evidence. Keyless. See cbioportal.js,
+          # civic.js, and skills/cancer-genomics.
+          - id: cbioportal
+            name: academic-harness/cbioportal
+          - id: civic
+            name: academic-harness/civic
+
+          # Drugs@FDA applications and Open Targets associations. Keyless. See drugsfda.js,
+          # opentargets.js, and skills/drug-research. Labels and adverse events stay on openfda.
+          - id: drugsfda
+            name: academic-harness/drugsfda
+          - id: opentargets
+            name: academic-harness/opentargets
+
+          # Gene and protein identifiers. Keyless. See ensembl.js, proteinatlas.js,
+          # interpro.js, quickgo.js, ols.js, antibodyregistry.js, and skills/gene-protein-lookup.
+          # A UniProt entry stays on science_source.
+          - id: ensembl
+            name: academic-harness/ensembl
+          - id: proteinatlas
+            name: academic-harness/proteinatlas
+          - id: interpro
+            name: academic-harness/interpro
+          - id: quickgo
+            name: academic-harness/quickgo
+          - id: ols
+            name: academic-harness/ols
+          - id: antibodyregistry
+            name: academic-harness/antibodyregistry
+
+          # Motifs, RNA families, genome tracks, and called binding sites. Keyless.
+          # See jaspar.js, rfam.js, ucsc.js, unibind.js, and skills/gene-regulation.
+          - id: jaspar
+            name: academic-harness/jaspar
+          - id: rfam
+            name: academic-harness/rfam
+          - id: ucsc
+            name: academic-harness/ucsc
+          - id: unibind
+            name: academic-harness/unibind
+
+          # Germline frequency, GWAS associations, and ClinGen curations. Keyless.
+          # A gnomAD count is not a clinical classification. See gnomad.js and skills/human-genetics.
+          - id: gnomad
+            name: academic-harness/gnomad
+          - id: gwascatalog
+            name: academic-harness/gwascatalog
+          - id: clingen
+            name: academic-harness/clingen
+          - id: finngen
+            name: academic-harness/finngen
+          - id: bbj
+            name: academic-harness/bbj
+
           # Datasets and venue policy (Phase 5): DataCite dataset discovery with Zenodo/
           # Figshare file listings, and DOAJ + Sherpa Romeo OA policy. Both free; Sherpa
           # needs SHERPA_ROMERO_API_KEY for the policy half. See dataset-search.js and

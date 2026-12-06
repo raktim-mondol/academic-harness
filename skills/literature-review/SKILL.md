@@ -10,6 +10,10 @@ metadata:
 
 # Literature Review
 
+## In Academic Harness
+
+Search with the native tools, not `gget` or a hand-written client. For biology and medicine, `pubmed_search` is the source: two to five content terms, `preprints: true` for a topic on bioRxiv or medRxiv, `action: "lookup"` for abstracts of known PMIDs, PMCIDs, or DOIs, and `action: "citations"` for the MEDLINE papers that cite one record. A bioRxiv date range or a single preprint DOI is `domain_search` with `source: "biorxiv"`. Full text is `paper_context` and `paper_download`. Load `academic-search` for the rest of the router. Tumor-cohort frequency and curated cancer-variant evidence are `cbioportal` and `civic`; load `cancer-genomics` for the call order. An FDA application, a label, or a drug target is `drugsfda`, `openfda`, or `opentargets`; load `drug-research` for the call order. The database commands below are the fallback when those tools are not in the session.
+
 ## Overview
 
 Conduct systematic, comprehensive literature reviews following rigorous academic methodology. Search multiple literature databases, synthesize findings thematically, verify all citations for accuracy, and generate professional output documents in markdown and PDF formats.

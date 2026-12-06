@@ -72,6 +72,85 @@ export function parseSources(value) {
   return [...new Set(sources)]
 }
 
+/**
+ * Tools a query is asking for even when Jev is off. These are not literature
+ * sources: a tumor cohort, a curated cancer variant, a funding call, or a trial
+ * registration should be suggested from any search, not only from a domain skill.
+ */
+export function suggestByKeywords(query) {
+  const text = String(query || '')
+  const out = []
+  if (/\b(cbioportal|tcga|msk[-\s]?impact|aacr genie|tumou?r cohorts?|cancer cohorts?|mutation frequency)\b/i.test(text)) {
+    out.push({ tool: 'cbioportal', reason: 'asks for a tumor cohort, mutation frequency, or copy number' })
+  }
+  if (/\b(civic\b|actionable (?:mutation|variant)|drug[-\s]?response variant)\b/i.test(text)) {
+    out.push({ tool: 'civic', reason: 'asks whether a cancer variant has curated clinical evidence' })
+  }
+  if (/\b(grants\.gov|funding opportunit|nofo\b|foa\b|research funding)\b/i.test(text)) {
+    out.push({ tool: 'grant_search', reason: 'asks for a funding opportunity' })
+  }
+  if (/\b(clinicaltrials\.gov|\bnct\d{5,}\b|trial registr)/i.test(text)) {
+    out.push({ tool: 'clinicaltrials', reason: 'asks for a trial registration' })
+  }
+  if (/\b(open targets|drug targets?|target[-\s]disease association)\b/i.test(text)) {
+    out.push({ tool: 'opentargets', reason: 'asks for a drug target or a target–disease association' })
+  }
+  if (/\b(drugs@fda|generic equivalents?|\b(?:nda|anda|bla)\d{6}\b)\b/i.test(text)) {
+    out.push({ tool: 'drugsfda', reason: 'asks for an FDA drug application, approval, or generic equivalent' })
+  }
+  if (/\b(ensembl|gene id|ortholog(?:ue)?s?|genomic (?:region|coordinate|location))\b/i.test(text)) {
+    out.push({ tool: 'ensembl', reason: 'asks for a gene id, location, ortholog, or variant consequence' })
+  }
+  if (/\b(protein atlas|tissue expression|rna tissue)\b/i.test(text)) {
+    out.push({ tool: 'proteinatlas', reason: 'asks for tissue expression' })
+  }
+  if (/\b(interpro|pfam|protein domains?)\b/i.test(text)) {
+    out.push({ tool: 'interpro', reason: 'asks for protein domains' })
+  }
+  if (/\b(gene ontology|go annotations?|quickgo)\b/i.test(text)) {
+    out.push({ tool: 'quickgo', reason: 'asks for Gene Ontology annotations' })
+  }
+  if (/\b(ontology lookup|\bols\b|obo id|cell ontology)\b/i.test(text)) {
+    out.push({ tool: 'ols', reason: 'asks for an ontology term' })
+  }
+  if (/\b(antibody registry|rrid:?\s*ab_)\b/i.test(text)) {
+    out.push({ tool: 'antibodyregistry', reason: 'asks for an antibody record' })
+  }
+  if (/\b(jaspar|transcription[- ]factor motifs?|position weight matrix|\bpwm\b|\bmotifs?\b)\b/i.test(text)) {
+    out.push({ tool: 'jaspar', reason: 'asks for a transcription-factor motif' })
+  }
+  if (/\b(rfam|rna famil(?:y|ies))\b/i.test(text)) {
+    out.push({ tool: 'rfam', reason: 'asks for a non-coding RNA family' })
+  }
+  if (/\b(ucsc|genome browser track|hg38 sequence)\b/i.test(text)) {
+    out.push({ tool: 'ucsc', reason: 'asks for a UCSC sequence or track' })
+  }
+  if (/\b(unibind|transcription[- ]factor binding sites?|\btfbs\b)\b/i.test(text)) {
+    out.push({ tool: 'unibind', reason: 'asks for called transcription-factor binding sites' })
+  }
+  if (/\b(gnomad|allele frequenc|population frequenc)\b/i.test(text)) {
+    out.push({ tool: 'gnomad', reason: 'asks for a population allele frequency' })
+  }
+  if (/\b(gwas catalog|genome-wide association)\b/i.test(text)) {
+    out.push({ tool: 'gwascatalog', reason: 'asks for a published GWAS association' })
+  }
+  if (/\b(clingen)\b/i.test(text)) {
+    out.push({ tool: 'clingen', reason: 'asks for a ClinGen curation' })
+  }
+  return out
+}
+
+function mergeSuggestions(primary, extra) {
+  const seen = new Set((primary || []).map((item) => item.tool))
+  const out = [...(primary || [])]
+  for (const item of extra) {
+    if (seen.has(item.tool)) continue
+    seen.add(item.tool)
+    out.push(item)
+  }
+  return out
+}
+
 export function chooseSources(query, requested, { adsToken = false } = {}) {
   const explicit = parseSources(requested)
   if (explicit) return explicit
@@ -95,14 +174,15 @@ export async function routeSources(query, requested, { adsToken = false, mode = 
   const explicit = parseSources(requested)
   if (explicit) return { sources: explicit, routing: { engine: 'manual' }, suggested_tools: [] }
   const rules = chooseSources(query, null, { adsToken })
-  if (mode === 'rules') return { sources: rules, routing: { engine: 'rules', reason: 'rules_requested' }, suggested_tools: [] }
+  const keywordTools = suggestByKeywords(query)
+  if (mode === 'rules') return { sources: rules, routing: { engine: 'rules', reason: 'rules_requested' }, suggested_tools: keywordTools }
   const apiKey = await resolveEnv('TYPESAFE_API_KEY')
   const jev = await askJev(query, { apiKey, ads: Boolean(adsToken), signal })
   if (!jev.ok) {
     return {
       sources: rules,
       routing: { engine: 'rules', reason: jev.reason, ...(jev.ms != null ? { ms: jev.ms } : {}) },
-      suggested_tools: [],
+      suggested_tools: keywordTools,
     }
   }
   const keys = new Set()
@@ -125,7 +205,7 @@ export async function routeSources(query, requested, { adsToken = false, mode = 
       probabilities: sourceP,
       ...(borderline.length ? { borderline } : {}),
     },
-    suggested_tools: suggestTools(jev.p, (name) => keys.has(name)),
+    suggested_tools: mergeSuggestions(suggestTools(jev.p, (name) => keys.has(name)), keywordTools),
   }
 }
 
@@ -399,7 +479,7 @@ export function apply(ctx) {
   ctx.tools.register(defineTool({
     name: 'literature_search',
     description: [
-      'One-shot multi-source literature discovery. Auto mode runs OpenAlex + Semantic Scholar and adds domain sources: with a TypeSafe key (TYPESAFE_API_KEY) Jev picks them from the query (non-English queries work) and the result lists `routing` and, when the query really asks for trials, datasets, patents, grants, a venue, one specific paper, news/product/regulation material, whether a claim is supported, or a retraction check, `suggested_tools`; without a key, or if Jev is slow or down, keyword rules pick them. The rules add PubMed for biomedical queries, arXiv for preprint/CS/physics queries, INSPIRE-HEP for high-energy physics, bioRxiv/medRxiv when a biomedical query asks for preprints, and ADS for astronomy only when ADS_API_TOKEN is set; Crossref, preprints, bioRxiv, DOAJ, publisher Crossref members, Scopus, Web of Science, Springer, and IEEE are also available explicitly, as are the keyed `consensus` (CONSENSUS_API_KEY), `scite` (SCITE_API_KEY; adds supporting/contrasting citation counts), `firecrawl` (FIRECRAWL_API_KEY; semantic search over PubMed, bioRxiv, medRxiv and arXiv) and `parallel` (PARALLEL_API_KEY; web results filtered to papers, with the DOI read from the URL when it has one). Results from every source are merged by identifier, so a paper found by several appears once. With a TypeSafe key (Jev) the top 30 merged candidates are then scored for relevance to the query in one request and listed in that order (each paper carries `relevance`); without a key, or if Jev is down, a local BM25 ranking fused with the source order is used instead (no key, no network). `rerank: "off"` keeps the plain fused order; `rerank: "cohere"` uses Cohere Rerank instead (COHERE_API_KEY).',
+      'One-shot multi-source literature discovery. Auto mode runs OpenAlex + Semantic Scholar and adds domain sources: with a TypeSafe key (TYPESAFE_API_KEY) Jev picks them from the query (non-English queries work) and the result lists `routing` and, when the query really asks for trials, datasets, patents, grants, a venue, one specific paper, news/product/regulation material, whether a claim is supported, or a retraction check, `suggested_tools`; without a key, or if Jev is slow or down, keyword rules pick the sources and still suggest `cbioportal` (tumor cohort or mutation frequency), `civic` (curated cancer-variant evidence), `grant_search` (a funding opportunity), `clinicaltrials` (a trial registration), `opentargets` (a drug target or target–disease association), `drugsfda` (an FDA application, approval, or generic equivalent), `ensembl` (a gene id, location, or ortholog), `proteinatlas` (tissue expression), `interpro` (a protein domain), `quickgo` (a GO annotation), `ols` (an ontology term), `antibodyregistry` (an antibody RRID), `jaspar` (a transcription-factor motif), `rfam` (an RNA family), `ucsc` (a genome-browser sequence or track), `unibind` (called transcription-factor binding sites), `gnomad` (a population allele frequency), `gwascatalog` (a published GWAS association), and `clingen` (a ClinGen curation) when the wording asks for them. A gnomAD count is not a clinical classification. Those tools are not only for one skill. The rules add PubMed for biomedical queries, arXiv for preprint/CS/physics queries, INSPIRE-HEP for high-energy physics, bioRxiv/medRxiv when a biomedical query asks for preprints, and ADS for astronomy only when ADS_API_TOKEN is set; Crossref, preprints, bioRxiv, DOAJ, publisher Crossref members, Scopus, Web of Science, Springer, and IEEE are also available explicitly, as are the keyed `consensus` (CONSENSUS_API_KEY), `scite` (SCITE_API_KEY; adds supporting/contrasting citation counts), `firecrawl` (FIRECRAWL_API_KEY; semantic search over PubMed, bioRxiv, medRxiv and arXiv) and `parallel` (PARALLEL_API_KEY; web results filtered to papers, with the DOI read from the URL when it has one). Results from every source are merged by identifier, so a paper found by several appears once. With a TypeSafe key (Jev) the top 30 merged candidates are then scored for relevance to the query in one request and listed in that order (each paper carries `relevance`); without a key, or if Jev is down, a local BM25 ranking fused with the source order is used instead (no key, no network). `rerank: "off"` keeps the plain fused order; `rerank: "cohere"` uses Cohere Rerank instead (COHERE_API_KEY).',
       'Results are deduplicated and rank-fused across sources (reciprocal-rank fusion), so use this when you want one clean discovery list instead of issuing the same query to several tools. Coverage is the top-N relevance slice per source, not exhaustive; use source-specific tools for filters, citation trails, or pagination.',
       'The `publishers` source searches publisher Crossref deposits keylessly; pass `publishers` aliases such as wiley, elsevier, springer, ieee, taylor_francis, sage, oup, cup, acm, acs, aps, iop, rsc, mdpi, frontiers, or plos. The keyed `springer`/`ieee` sources need SPRINGER_API_KEY/IEEE_API_KEY. Scopus and Web of Science are never auto-selected and need SCOPUS_API_KEY/WOS_API_KEY; without a key they return key_missing and make no request. Scopus/WoS records are metadata-only. Source-specific keys (OPENALEX_API_KEY, S2_API_KEY, CROSSREF_MAILTO) only raise limits; no key is required for the default auto sources.',
     ].join(' '),

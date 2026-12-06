@@ -193,6 +193,38 @@ assert.deepEqual(normalizeNsf({ id: '1', startDate: '12/15/2024' }).start_date, 
 }
 
 {
+  let body
+  const data = await runGrantSearch({
+    funder: 'grantsgov',
+    opportunity_number: 'PAR-25-327',
+    agencies: ['HHS-NIH11'],
+    limit: 5,
+  }, {}, {
+    fetchJson: async (_url, options) => {
+      body = JSON.parse(options.body)
+      return {
+        ok: true,
+        status: 200,
+        data: {
+          errorcode: 0,
+          data: {
+            hitCount: 1,
+            oppHits: [{ id: '1', number: 'PAR-25-327', title: 'A call', agency: 'NIH', oppStatus: 'posted', openDate: '01/02/2026' }],
+            agencies: [{ value: 'HHS-NIH11', label: 'NIH', count: 1 }],
+          },
+        },
+      }
+    },
+  })
+  assert.equal(body.oppNum, 'PAR-25-327')
+  assert.equal(body.agencies, 'HHS-NIH11')
+  assert.equal(body.oppStatuses, 'forecasted|posted|closed|archived')
+  assert.equal(body.keyword, undefined)
+  assert.equal(data.facets.agencies[0].value, 'HHS-NIH11')
+  assert.match(data.notice, /not endorsed or certified/)
+}
+
+{
   const data = await runGrantSearch({ funder: 'grantsgov', query: 'x' }, {}, {
     fetchJson: async () => ({ ok: true, status: 200, data: { errorcode: 1, msg: 'bad request' } }),
   })

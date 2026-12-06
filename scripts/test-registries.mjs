@@ -206,6 +206,55 @@ const event = {
 }
 
 {
+  const data = await runOpenFda({
+    endpoint: 'drug/label',
+    search: 'openfda.brand_name:"ZEMPLAR"',
+    sections: ['dosage_and_administration', 'boxed_warning'],
+  }, {}, {
+    resolveEnv: async () => null,
+    fetchJson: async () => ({
+      ok: true,
+      status: 200,
+      data: {
+        meta: { results: { total: 1 } },
+        results: [{
+          id: 'spl-1',
+          set_id: 'set-1',
+          version: '4',
+          effective_time: '20200101',
+          openfda: {
+            brand_name: ['ZEMPLAR'],
+            generic_name: ['PARICALCITOL'],
+            substance_name: ['PARICALCITOL'],
+            route: ['ORAL'],
+            application_number: ['NDA020702'],
+          },
+          indications_and_usage: ['Treats secondary hyperparathyroidism.'],
+          warnings_and_cautions: ['Monitor calcium.'],
+          dosage_and_administration: ['Take one capsule.'],
+        }],
+      },
+    }),
+  })
+  assert.equal(data.results[0].spl_version, '4')
+  assert.equal(data.results[0].has_boxed_warning, false)
+  assert.deepEqual(data.results[0].warning_sections_present, ['warnings_and_cautions'])
+  assert.deepEqual(data.results[0].application_number, ['NDA020702'])
+  assert.equal(data.results[0].dosage_and_administration, 'Take one capsule.')
+  assert.equal(data.results[0].boxed_warning, null)
+  assert.deepEqual(data.sections_not_found, ['boxed_warning'])
+  assert.match(data.results[0].warnings, /Monitor calcium/)
+}
+
+{
+  const data = await runOpenFda({ endpoint: 'drug/event', search: 'x', sections: ['boxed_warning'] }, {}, {
+    resolveEnv: async () => null,
+    fetchJson: async () => { throw new Error('must not fetch') },
+  })
+  assert.match(data.error, /sections is only for endpoint drug\/label/)
+}
+
+{
   const data = await runOpenFda({ endpoint: 'drug/event' }, {}, {
     resolveEnv: async () => null,
     fetchJson: async () => {

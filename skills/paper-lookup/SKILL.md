@@ -172,6 +172,9 @@ If results are very large, present the most relevant portion and note that more 
 Read the relevant reference file before making any API call.
 
 ### Biomedical Literature
+
+Use `pubmed_search` before the reference files. `action: "search"` is a topic or a known paper (two to five terms, or a DOI). `action: "lookup"` fetches abstracts for up to 25 PMIDs, PMCIDs, or DOIs. `action: "citations"` lists MEDLINE papers that cite one record. Topic preprints use `preprints: true`. A date list or a single bioRxiv DOI is `domain_search` `source: "biorxiv"`, which is not a topic search. Full text is `paper_context` and `paper_download`.
+
 | Database | Reference File | What it covers |
 |---|---|---|
 | PubMed | `references/pubmed.md` | 37M+ biomedical citations, abstracts, MeSH terms |

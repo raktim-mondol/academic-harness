@@ -115,6 +115,8 @@ Each `signal` run costs four requests against a 1000/day anonymous quota.
 
 ## Approvals
 
+When the `drugsfda` tool is in the session, call it instead of the script below. The script is the fallback.
+
 ```bash
 python skills/openfda/scripts/fda_approvals.py application --ingredient pembrolizumab
 ```
@@ -133,6 +135,8 @@ approval was a PRIORITY review of a Type 1 New Molecular Entity.
 Only `submission_status: AP` is an approval; `CR` is a complete response letter — a rejection.
 
 ## Labels
+
+When the `openfda` tool is in the session, call endpoint `drug/label` instead of the script below. Pass `sections` for the text of one section. The script is the fallback.
 
 ```bash
 python skills/openfda/scripts/fda_labels.py boxed --drug metformin --limit 5

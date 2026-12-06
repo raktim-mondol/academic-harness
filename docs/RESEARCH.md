@@ -338,9 +338,50 @@ Defaults and restart behavior for tournament settings are in [Configuration](CON
 Two preset-only native tools cover records that are not journal literature:
 
 - `clinicaltrials` — ClinicalTrials.gov API v2, free and keyless. `search` filters by `query` (free text), `condition`, `intervention`, `phase`, `status`, and `study_type`, returns normalized trials (NCT id, status, phase, enrollment, sponsor, conditions, interventions, endpoints, locations, `has_results`) and a `next_page_token`. `get` reads one NCT id; `include_results: true` adds posted outcome measures and adverse-event counts.
-- `openfda` — openFDA, free and keyless with a low shared daily quota (`OPENFDA_API_KEY` raises it; a 429 means the quota is exhausted). One `search` action over an allowlisted endpoint: `drug/event`, `drug/enforcement`, `device/event`, `device/510k`, `drug/label`, or `food/event`. The openFDA search expression is passed through unchanged, records are compacted per endpoint, and every response carries the source query URL. A no-match search is an empty result, not an error.
+- `openfda` — openFDA, free and keyless with a low shared daily quota (`OPENFDA_API_KEY` raises it; a 429 means the quota is exhausted). One `search` action over an allowlisted endpoint: `drug/event`, `drug/enforcement`, `device/event`, `device/510k`, `drug/label`, or `food/event`. The openFDA search expression is passed through unchanged, records are compacted per endpoint, and every response carries the source query URL. A no-match search is an empty result, not an error. A `drug/label` record lists the warning sections that label actually has, including whether a boxed warning section is present, and `sections` adds the text of a named section. A section missing from one label is not proof the drug lacks it.
+- `drugsfda` — Drugs@FDA on the same host. `search` filters applications. `application` reads one `NDA`/`ANDA`/`BLA` number. The original approval is the `ORIG` submission with status `AP`; only `AP` is an approval. `count` and `classes` bucket a field. `equivalents` finds the same set of active-ingredient names as a brand and ignores strength and form. Generic-name and class filters miss applications that have no harmonized block. A tentative application with no approved original submission is not a US marketing approval.
+- `opentargets` — the Open Targets Platform. `search` resolves a disease, gene, or drug name to an id (a disease id uses an underscore, `MONDO_0005138`). `targets` and `target` are association scores. `drugs` and `drug` are known drugs and mechanisms. `evidence` is a short sample; `count` is the total. A score and a `max_clinical_stage` are not an FDA approval.
 
-Both are informational only — no medical or legal advice — and neither is a literature search: cite NCT ids/report numbers as registry evidence, not as peer-reviewed findings.
+These records are informational only — no medical or legal advice — and they are not a literature search: cite NCT ids, application numbers, label set ids, and Open Targets ids as registry evidence, not as peer-reviewed findings. The `drug-research` skill is the order of calls.
+
+Two further keyless tools cover tumor cohorts and curated variant evidence. The `cancer-genomics` skill is the order of calls.
+
+- `cbioportal` — cBioPortal's public studies. `studies` finds cohorts by a short keyword or a cancer-type id. `study` returns size and molecular profiles. `mutations` and `cna` count one gene in one study and cap the returned rows. `frequency` compares up to 12 studies as a fraction of sequenced samples; a null frequency is not 0%, because a panel may not have covered the gene. `clinical_attributes` names fields, including survival ids, and does not return values. Cite the study id, citation, and pmid. License is ODbL-1.0 plus any terms on the study.
+- `civic` — CIViC, CC0. `gene` then `variants`, then `evidence` and `assertion` filtered by the variant's molecular-profile id and `status: ACCEPTED`. A submitted record is not accepted evidence. Direction and significance are reported together. An unfiltered evidence or assertion search is refused. These records are not medical advice.
+
+## Gene and protein lookup
+
+A UniProt protein stays on `science_source`. `resolve` with `to: "ensembl"` returns the Ensembl gene ids on that entry, with the version suffix removed. `to: "entrez"` returns the NCBI GeneID. Abstracts for a list of PMIDs, PMCIDs, or DOIs stay on `pubmed_search` `lookup`.
+
+The other lookups are their own tools. The `gene-protein-lookup` skill is the order of calls.
+
+- `ensembl` — gene lookup by symbol or stable id, cross-references, orthologs, a capped sequence, features in a region such as `17:7661779-7687550`, and a short variant consequence. `vep` is a prediction for the reference assembly. It is not a clinical classification and not a population frequency. Human is the default species.
+- `proteinatlas` — Human Protein Atlas search, then a tissue-expression summary for one Ensembl gene id. Cancer-prognostic columns are omitted. Expression is an atlas measurement, not a diagnosis. License is CC BY-SA 4.0.
+- `interpro` — InterPro entries that match a UniProt accession, with start and end on the protein. A match is a signature, not a structure and not proof of the named function.
+- `quickgo` — one page of Gene Ontology annotations for a UniProt accession. `count` is the total. Evidence `IEA` is electronic. A gene symbol is refused.
+- `ols` — an Ontology Lookup Service search, then one term. The `obo_id` uses a colon. Open Targets wants the same id with an underscore.
+- `antibodyregistry` — search, or one `AB_` id. Cite the RRID. The record identifies a catalog antibody. It does not show that the antibody worked in an experiment.
+
+MyGene and a bulk BioMart table are not separate tools. Ensembl cross-references and UniProt `resolve` cover that id mapping.
+
+## Gene regulation
+
+Motifs, RNA families, genome tracks, and called binding sites are separate from a gene id. The `gene-regulation` skill is the order of calls.
+
+- `jaspar` — transcription-factor binding profiles. `search` filters by name, text, collection, taxonomic group, or NCBI taxon id, and defaults to the latest version. `matrix` reads one versioned id such as `MA0139.1` and returns a consensus built from the position frequency matrix. A matrix is a count profile, not a genomic site. Data are CC BY 4.0.
+- `rfam` — one non-coding RNA family by accession or name. The result is the family record. The seed alignment and covariance model are not downloaded. Data are CC0.
+- `ucsc` — the UCSC Genome Browser API. `sequence` returns at most 2000 bases. `tracks` needs a filter because the full list is large. `track` returns a capped slice of one track. Coordinates use a `chr` prefix and a 0-based half-open interval. An Ensembl start is one higher. Cite the genome and the track. Track terms differ.
+- `unibind` — ChIP-seq binding datasets, and sites in a window from the Robust or Permissive UCSC hub. There is no hg19 hub. A site is one called interval. It is not proof of binding in every cell, and it is not a clinical classification.
+
+## Human genetics
+
+Germline frequency and curated classifications are separate from a tumor cohort. The `human-genetics` skill is the order of calls.
+
+- `gnomad` — allele counts on GRCh38. `variant` reads one `chrom-pos-ref-alt` id. `search` resolves an rsID. `gene` lists the highest frequencies. `constraint` reads pLI and the loss-of-function ratio. The default dataset is `gnomad_r4`. A count is not a clinical classification, and a missing variant is not a frequency of zero.
+- `gwascatalog` — published associations by rsID, gene, or trait, plus one study accession. An association is a reported statistic, not a causal proof. Summary-statistics files are not downloaded.
+- `clingen` — gene-disease validity, dosage sensitivity, actionability summaries, and variant classifications from the evidence repository. Do not substitute a gnomAD count for one of these, or one of these for a gnomAD count.
+- `finngen` — FinnGen release 12 associations for a variant or a gene.
+- `bbj` — BioBank Japan associations for a variant. A FinnGen beta is not a BioBank Japan beta.
 
 ## Datasets and policy
 

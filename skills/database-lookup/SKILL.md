@@ -8,6 +8,8 @@ metadata:
 
 # Database Lookup
 
+In Academic Harness, tumor-cohort mutations, copy number, and clinical field names are the `cbioportal` tool. Curated therapy, diagnostic, and prognostic evidence for a cancer variant is the `civic` tool. Load the cancer-genomics skill for the order of those calls. Trials are `clinicaltrials`. Drugs@FDA applications are `drugsfda`, label and adverse-event records are `openfda`, and target–disease associations are `opentargets`. Load `drug-research` for the order of those calls. A gene id, ortholog, sequence, or region is `ensembl`. Tissue expression is `proteinatlas`. Domains are `interpro`. GO annotations are `quickgo`. An ontology term is `ols`. An antibody RRID is `antibodyregistry`. A UniProt entry stays on `science_source`. Load `gene-protein-lookup` for the order of those calls. A motif is `jaspar`. An RNA family is `rfam`. A UCSC sequence or track is `ucsc`. Called binding sites are `unibind`. Load `gene-regulation` for the order of those calls. Do not hand-write those requests when the tools are in the session.
+
 You have access to 78 public databases through their REST APIs. Your job is to figure out which database(s) are relevant to the user's question, query them, and return the raw JSON results along with which databases you used.
 
 ## Core Workflow

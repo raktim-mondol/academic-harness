@@ -49,7 +49,7 @@ The diagrams in [Architecture](ARCHITECTURE.md) show how the bundle and preset r
 | `openalex_citations` | Academic Harness preset | Forward, backward, or both citation edges with an OpenCitations DOI-level fallback | [Search](SEARCH.md#academic-databases) |
 | `database_catalog` | Academic Harness preset | Runtime source catalog with capabilities, key field, rate limit, fronting tool, and configured/not-set state | [Search](SEARCH.md#database-catalog) |
 | `s2_search` | Academic Harness preset | Semantic Scholar relevance, bulk, and snippet search with TLDRs and OA PDFs | [Search](SEARCH.md#academic-databases) |
-| `pubmed_search` | Academic Harness preset | Europe PMC JSON by default; NCBI E-utilities with `source: "ncbi"`; preprint filter | [Search](SEARCH.md#academic-databases) |
+| `pubmed_search` | Academic Harness preset | Europe PMC JSON by default; NCBI E-utilities with `source: "ncbi"`; preprint filter; `lookup` for batch abstracts; `citations` for the MEDLINE citing set | [Search](SEARCH.md#academic-databases) |
 | `arxiv_search` | Academic Harness preset | Fielded arXiv queries, serialized to one request every 3 s | [Search](SEARCH.md#academic-databases) |
 | `crossref_lookup` | Academic Harness preset | Canonical DOI metadata; polite pool via `CROSSREF_MAILTO` | [Search](SEARCH.md#academic-databases) |
 | `consensus_search` | Academic Harness preset | Consensus peer-reviewed search with study-type, year, sample, quartile, and OA filters | [Search](SEARCH.md#consensus) |
@@ -121,7 +121,26 @@ The diagrams in [Architecture](ARCHITECTURE.md) show how the bundle and preset r
 | `coscientist_rank` | Academic Harness preset | Pair proposal, judged matches, Glicko-2 record, compare, similarity, feedback, history | [Research](RESEARCH.md#hypothesis-tournaments) |
 | `power_analysis` | Academic Harness preset | Study planning: power / sample size / smallest detectable effect, effect-size conversion, multiple-comparison correction, seeded simulation, diagnostic-accuracy precision. Requires `effect_source`; refuses post-hoc power | [Research](RESEARCH.md#study-planning) |
 | `clinicaltrials` | Academic Harness preset | ClinicalTrials.gov v2 search/get, with optional posted results and adverse events | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
-| `openfda` | Academic Harness preset | openFDA adverse events, recalls, 510(k), labels, food events | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
+| `cbioportal` | Academic Harness preset | Public tumor cohorts: studies, mutation hotspots, sample frequency, discrete copy number, clinical field names | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
+| `civic` | Academic Harness preset | CIViC genes, variants, evidence items, and AMP-tier assertions | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
+| `openfda` | Academic Harness preset | openFDA adverse events, recalls, 510(k), labels (including which warning sections are present), food events | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
+| `drugsfda` | Academic Harness preset | Drugs@FDA applications, submission history, class counts, and ingredient-set equivalents | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
+| `opentargets` | Academic Harness preset | Open Targets search, target–disease scores, known drugs, mechanisms, and an evidence sample | [Research](RESEARCH.md#clinical-and-regulatory-evidence) |
+| `ensembl` | Academic Harness preset | Gene lookup, cross-references, orthologs, sequence, region overlap, and a short variant consequence | [Research](RESEARCH.md#gene-and-protein-lookup) |
+| `proteinatlas` | Academic Harness preset | Human Protein Atlas gene search and a tissue-expression summary | [Research](RESEARCH.md#gene-and-protein-lookup) |
+| `interpro` | Academic Harness preset | InterPro domains on a UniProt protein, plus entry lookup and search | [Research](RESEARCH.md#gene-and-protein-lookup) |
+| `quickgo` | Academic Harness preset | Gene Ontology annotations for one UniProt accession | [Research](RESEARCH.md#gene-and-protein-lookup) |
+| `ols` | Academic Harness preset | Ontology Lookup Service term search and one term | [Research](RESEARCH.md#gene-and-protein-lookup) |
+| `antibodyregistry` | Academic Harness preset | Antibody Registry search and one RRID | [Research](RESEARCH.md#gene-and-protein-lookup) |
+| `jaspar` | Academic Harness preset | JASPAR motif search and one position frequency matrix | [Research](RESEARCH.md#gene-regulation) |
+| `rfam` | Academic Harness preset | One Rfam non-coding RNA family record | [Research](RESEARCH.md#gene-regulation) |
+| `ucsc` | Academic Harness preset | UCSC sequence, chromosome sizes, track names, and a track slice | [Research](RESEARCH.md#gene-regulation) |
+| `unibind` | Academic Harness preset | UniBind datasets and called binding sites in a genomic window | [Research](RESEARCH.md#gene-regulation) |
+| `gnomad` | Academic Harness preset | gnomAD allele counts and gene constraint. A count is not a clinical classification | [Research](RESEARCH.md#human-genetics) |
+| `gwascatalog` | Academic Harness preset | GWAS Catalog associations, one study, and one variant | [Research](RESEARCH.md#human-genetics) |
+| `clingen` | Academic Harness preset | ClinGen validity, dosage, actionability, and variant classifications | [Research](RESEARCH.md#human-genetics) |
+| `finngen` | Academic Harness preset | FinnGen r12 variant and gene associations | [Research](RESEARCH.md#human-genetics) |
+| `bbj` | Academic Harness preset | BioBank Japan variant associations | [Research](RESEARCH.md#human-genetics) |
 | `dataset_search` | Academic Harness preset | DataCite dataset discovery; Zenodo/Figshare file listings | [Research](RESEARCH.md#datasets-and-policy) |
 | `journal_policy` | Academic Harness preset | DOAJ + Sherpa Romeo OA and self-archiving policy | [Research](RESEARCH.md#datasets-and-policy) |
 | `funder_policy` | Academic Harness preset | OpenAlex funder identity + Sherpa Juliet OA policy | [Research](RESEARCH.md#datasets-and-policy) |

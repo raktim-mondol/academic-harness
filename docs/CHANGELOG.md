@@ -2,6 +2,20 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.58.0
+
+Life-science lookups from the Claude Science folders, written as Academic Harness tools. The skill zips are not vendored. The catalogue is 800 skills.
+
+- **Biomedical literature.** `pubmed_search` already searched Europe PMC and NCBI. `action: "lookup"` returns abstracts for up to 25 PMIDs, PMCIDs, or DOIs. `action: "citations"` lists the MEDLINE papers that cite one record.
+- **Cancer genomics.** `cbioportal` reads public tumor cohorts: studies, one gene's mutations and discrete copy number, sample frequency, and clinical field names. A null frequency is not 0%. `civic` reads CIViC evidence and assertions. Pass status `ACCEPTED`, and read direction together with significance. The `cancer-genomics` skill is the order of calls.
+- **Drug research.** `drugsfda` reads Drugs@FDA applications, submission history, class counts, and ingredient-set equivalents. Only submission status `AP` is an approval. `opentargets` reads target–disease scores, known drugs, and a short evidence sample. A score or a clinical stage is not an FDA approval. `openfda` drug labels now keep warning-section names, application numbers, and optional section text. The `drug-research` skill is the order of calls.
+- **Grants.gov.** `grant_search` accepts an opportunity number, an Assistance Listing number, agency codes, and status, and returns facet counts plus the HHS non-endorsement notice.
+- **Genes and proteins.** `science_source` `resolve` maps a UniProt accession to an Ensembl gene id and an NCBI GeneID. `ensembl` reads a symbol, cross-references, orthologs, sequence, a region, and one variant consequence. `proteinatlas`, `interpro`, `quickgo`, `ols`, and `antibodyregistry` read tissue expression, domains, GO annotations, ontology terms, and antibody RRIDs. The `gene-protein-lookup` skill is the order of calls.
+- **Gene regulation.** `jaspar` reads a motif matrix. `rfam` reads one RNA family record and does not download the alignment or covariance model. `ucsc` reads sequence and tracks. Coordinates use a `chr` prefix and a 0-based half-open interval. `unibind` reads called binding sites. There is no hg19 hub. The `gene-regulation` skill is the order of calls.
+- **Human genetics.** `gnomad` reads allele counts and gene constraint. A count is not a clinical classification, and a missing variant is not a frequency of zero. `gwascatalog` reads published associations. `clingen` reads curated validity, dosage, and variant classifications. `finngen` is release 12. `bbj` is BioBank Japan. The `human-genetics` skill is the order of calls.
+- **`literature_search` suggests these tools from the wording**, including when Jev is off, so a cohort, a drug target, a gene id, a motif, or an allele frequency is not reachable only from one skill.
+- **The `claude-science` skill** routes a checked analysis, a verified paper, a funding search, or a long PDF onto the tools already here. The upstream cell runner and example datasets are not included.
+
 ## 0.57.0
 
 A command can run on a machine you already reach with ssh. The validated DeepSeek Harness host remains `0.2.3-alpha.4`. `engines.dsh` stays `>=0.2.1-rc.5 <0.3.0`. The host includes prereleases in that range.

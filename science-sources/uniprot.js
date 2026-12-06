@@ -63,12 +63,32 @@ export const uniprot = {
 
   async resolve({ id, to }, deps) {
     if (to === 'alphafold') return { ok: true, ids: [id], note: 'AlphaFold DB is keyed by the UniProt accession' }
-    if (to === 'rcsb-pdb') {
+    if (to === 'rcsb-pdb' || to === 'ensembl' || to === 'entrez') {
       const url = `${BASE}/uniprotkb/${encodeURIComponent(id)}.json`
       const res = await call(this, url, {}, deps)
       if (!res.ok) return res
-      const ids = (res.data.uniProtKBCrossReferences || []).filter((x) => x.database === 'PDB').map((x) => x.id)
-      return { ok: true, ids: ids.slice(0, 100), truncated: ids.length > 100, note: 'PDB cross-references listed in the UniProt entry' }
+      const refs = res.data.uniProtKBCrossReferences || []
+      if (to === 'rcsb-pdb') {
+        const ids = refs.filter((xref) => xref.database === 'PDB').map((xref) => xref.id)
+        return { ok: true, ids: ids.slice(0, 100), truncated: ids.length > 100, note: 'PDB cross-references listed in the UniProt entry' }
+      }
+      if (to === 'ensembl') {
+        const seen = new Set()
+        const ids = []
+        for (const xref of refs) {
+          if (xref.database !== 'Ensembl') continue
+          for (const prop of xref.properties || []) {
+            if (prop.key !== 'GeneId' || !prop.value) continue
+            const gene = String(prop.value).split('.')[0]
+            if (seen.has(gene)) continue
+            seen.add(gene)
+            ids.push(gene)
+          }
+        }
+        return { ok: true, ids: ids.slice(0, 20), truncated: ids.length > 20, note: 'Ensembl gene ids on the UniProt entry. A version suffix is removed.' }
+      }
+      const ids = [...new Set(refs.filter((xref) => xref.database === 'GeneID').map((xref) => xref.id))]
+      return { ok: true, ids: ids.slice(0, 20), truncated: ids.length > 20, note: 'NCBI GeneID cross-references on the UniProt entry' }
     }
     return { ok: false, state: 'not_supported', error: `uniprot cannot resolve to ${to}` }
   },
