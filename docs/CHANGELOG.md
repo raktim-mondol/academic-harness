@@ -2,6 +2,13 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.60.1
+
+The capability map names each life-science lookup, and the README records that the planned Claude Science folders are in the catalogue. The catalogue stays 807 skills.
+
+- **Capability map.** Life science stays one branch. Genes and proteins, regulation, genetics, deposited omics, pathways, structure, sequence design, single cell, small molecules, and external-recipes each have their own label.
+- **README.** The planned life-science folders are in the catalogue. [Claude Science folders](claude-science-plan.md) records which service became a tool and which stayed a skill.
+
 ## 0.60.0
 
 Protein structure, single-cell, and small-molecule lookups. The Claude Science zips are not vendored. The catalogue is 807 skills.

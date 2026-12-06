@@ -37,7 +37,7 @@ New here? Read [Install and run](INSTALL.md), then [Architecture](ARCHITECTURE.m
 | Page | What it covers |
 |---|---|
 | [Changelog](CHANGELOG.md) | Release notes from 0.18.0 onward |
-| [Claude Science folders](claude-science-plan.md) | Which life-science zip is done, which is next, and how each one becomes tools plus a skill |
+| [Claude Science folders](claude-science-plan.md) | How each life-science folder became tools plus a skill. The planned folders are in the catalogue |
 | [Development](DEVELOPMENT.md) | Build, tests, docs diagrams, bundle patch, repository layout |
 | [Human-directed research cycle](HUMAN-DIRECTED-RESEARCH-CYCLE-PLAN.md) | The implemented phase 1–5 plan: scoped experiment comparisons, repeated-seed summaries, read-only branch views, the guided `research-cycle` template, and prior-art/figure handoffs |
 | [ScientistTwo roadmap](SCIENTISTTWO-ROADMAP.md) | Which paper mechanisms are being folded into the tools, phase by phase, and what is deliberately not ported |
