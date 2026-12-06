@@ -2,6 +2,12 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.56.0
+
+A lookup for a machine-checked Lean formalization. PaperLib stays upstream.
+
+- **A formal-papers lookup, without the Lean library.** [formal-papers](https://github.com/google-deepmind/formal-papers) (Google DeepMind, Apache-2.0) is PaperLib: on the order of 55,000 Lean 4 modules. Formalized works live in the period repositories, one Lake package per paper, each with a `formalization.yaml`. Academic Harness does not vendor that library, does not add a composer chip, and does not run the upstream formalize-and-pull-request workflow. `formal_papers` reads one work's `formalization.yaml` and the Formalization Notes in its README. A formalized record is cached under `$DSH_HOME/formal-papers` (`FORMAL_PAPERS_CACHE` to choose another directory on a real disk). The cache keeps that pattern and does not keep the Lean sources, the paper, or a checkout. `formalized` means the file was found. It does not mean the formal statement matches the paper. A megatheorem is an unproved axiom. `not_formalized` is that arXiv path only, and a failed request stays `unavailable`. The system prompt, the capability map, and the architecture guide describe the lookup.
+
 ## 0.55.0
 
 Writing review, award-paper drafting, and open-access literature checks are in the catalogue. An empty chatbox task uses the file already in the workspace.

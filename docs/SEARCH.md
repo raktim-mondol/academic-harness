@@ -272,6 +272,26 @@ Keyed sources make no request when their key is unset: they return `key_missing`
 - Status is not claim support: whether a paper backs a statement stays with PaperMemory `quote_check`/`trace` and Scite.
 - OpenAlex's keyless budget is shared per network, so an `unknown` with `openalex: OpenAlex API error 401` means the budget is exhausted — set `OPENALEX_API_KEY`.
 
+### Machine-checked formalizations
+
+`formal_papers` reads a work in [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) (Apache-2.0). Formalized papers live one directory at a time in the period repositories `formal-papers-<year>` and `formal-papers-<decade>`. The hub repository is PaperLib, a shared Lean 4 library, and is not part of this plugin.
+
+Pass an arXiv id, a DOI, or the work's GitHub URL. The tool fetches `formalization.yaml` from the default branch and the README section `Formalization Notes`. A DOI is resolved from Crossref links, relation ids, and alternative ids. An arXiv id that appears only in the abstract or a reference is ignored. When Crossref links no arXiv id, `GITHUB_TOKEN` or `GH_TOKEN` lets the tool search `formalization.yaml` for that DOI; without a token, and when that search misses, the result is `not_checked`. More than one linked arXiv id returns `ambiguous`.
+
+| Status | Meaning |
+|---|---|
+| `formalized` | A `formalization.yaml` was found. The Lean kernel checked the proofs in that development only as far as the file records. |
+| `not_formalized` | That arXiv path has no `formalization.yaml`. This is not a search of Mathlib, the Archive of Formal Proofs, or PaperLib. |
+| `not_checked` | No path was queried. A DOI without an arXiv id needs the work URL. |
+| `ambiguous` | Crossref named more than one arXiv id. Nothing was selected. |
+| `unavailable` | GitHub or Crossref did not answer. This is not absence. |
+| `unreadable` | The file was found and could not be parsed. |
+| `library` | The URL is the PaperLib hub, not a paper. |
+
+A `formalized` result is remembered as a JSON record under `$DSH_HOME/formal-papers` (`~/.dsh/formal-papers`, or `FORMAL_PAPERS_CACHE`). That record is the pattern from `formalization.yaml`: identifiers, axioms, `sorry` counts, review status, and formalization notes. It is not the Lean sources, and it is not a copy of the paper inside this plugin. The record expires after 30 days. `refresh: true` reads upstream again. `not_formalized`, `not_checked`, and `unavailable` are not stored.
+
+`formalized` is not evidence that the formal statement matches the paper, and it is not claim support. A megatheorem is an unproved axiom. The upstream project describes the formalizations as AI-generated and expects mistakes in definitions, statements, and notes. Quote the recorded axioms, `sorry` counts, review status, and formalization notes when you cite one. The result is read from the default branch and is not a pinned commit.
+
 ## The literature router
 
 `literature_search` is the router for one-shot discovery:

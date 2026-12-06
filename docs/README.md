@@ -17,7 +17,7 @@ New here? Read [Install and run](INSTALL.md), then [Architecture](ARCHITECTURE.m
 
 | Page | What it covers |
 |---|---|
-| [Search and discovery](SEARCH.md) | Literature databases, Consensus, Parallel, MCP connectors, web indexes, publication integrity |
+| [Search and discovery](SEARCH.md) | Literature databases, Consensus, Parallel, MCP connectors, web indexes, publication integrity, machine-checked formalizations |
 | [Papers and evidence](PAPERS.md) | Download, `paper_fold`, PDF conversion, `deep_review` with review rounds and the advisory evaluation-validity checks, PaperMemory, Paper2Agent |
 | [Writing, citation, and figures](WRITING.md) | The `ah_*` writing oracle, bibliography tools with custom CSL and citation repair, submission packs, revision diffs, the reviewer-response ledger, numbers audit, posters/slides, authorship/CRediT, LaTeX, figures, `image_generate`, `mermaid_render` |
 | [Reviews, synthesis, and records](RESEARCH.md) | Systematic reviews, dual-reviewer screening, structured extraction, meta-analysis, GRADE certainty and summary-of-findings tables, risk-of-bias appraisal, agreement statistics, hypothesis tournaments, the approval-gated guided research cycle, pre-registration, causal DAGs, randomization/DOE, ethics and de-identification, data-management plans, grant budgets, clinical/regulatory records, dataset and policy tools |

@@ -181,7 +181,8 @@ The tools that call `resolveEnv()` per invocation are: `image_generate`, `modal_
 | `AH_RSI`, `AH_RSI_STORE`, `AH_RSI_*` | Control the local RSI loop; see [RSI](RSI.md#configuration). |
 | `IMAGE_PROVIDER`, `IMAGE_BASE_URL`, `IMAGE_API_KEY` | Use an OpenAI-compatible Images API instead of Gemini. |
 | `GROBID_BASE_URL` | Required for `pdf_references`; the tool is not registered without it. |
-| `GITHUB_TOKEN` | Optional API metadata for `repo_audit` (env only). |
+| `GITHUB_TOKEN` | Optional API metadata for `repo_audit` (env only). Also lets `formal_papers` search `formalization.yaml` for a DOI that Crossref does not link to an arXiv id. `GH_TOKEN` is the same fallback. |
+| `FORMAL_PAPERS_CACHE` | Directory for cached `formal_papers` records. Default `$DSH_HOME/formal-papers`. The files are the formalization pattern, not Lean sources, and they are not stored in the plugin. |
 | `PDFIUM_LIB_PATH`, `ORT_DYLIB_PATH` | OCR shared-library paths for `pdf_to_markdown`. |
 | `DSH_HOME` | DSH home; defaults to `~/.dsh`. |
 | `OPENFDA_API_KEY`, `SHERPA_ROMERO_API_KEY`, `DATACITE_API_KEY`, `ZENODO_API_KEY`, `FIGSHARE_API_KEY`, `ORCID_TOKEN`, `PATENTSVIEW_API_KEY` | Same fields as Settings; environment wins. |

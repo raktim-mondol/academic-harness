@@ -415,6 +415,10 @@
             name: academic-harness/paper-resolve
           - id: integrity-check
             name: academic-harness/integrity-check
+          # Read-only lookup of a Lean 4 development in google-deepmind/formal-papers.
+          # PaperLib is not vendored. See formal-papers.js.
+          - id: formal-papers
+            name: academic-harness/formal-papers
           - id: openalex-search
             name: academic-harness/openalex-search
           - id: openalex-cite
