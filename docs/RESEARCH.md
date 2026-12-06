@@ -402,6 +402,37 @@ Pathway membership, functional associations, curated interactions, and macromole
 - `intact` — curated molecular interactions. `interactor` returns counts. `interactions` returns one page at or above an MI score of 0.45. `details` reads one interaction. A row is one piece of evidence. `negative` true means the paper reports no interaction. A hub is not downloaded in full, and partners are not expanded.
 - `complexportal` — macromolecular complexes. `search` matches one participant accession and returns one page. `complex` reads up to three CPX accessions, including stoichiometry. `predicted_complex` true is not a curated complex. A complex is not an IntAct binary interaction.
 
+## Protein structure
+
+Experimental coordinates, predicted models, and cryo-EM maps are separate lookups. The `protein-structure` skill is the order of calls. Local geometry of a file already in the workspace stays `structure_toolkit`. An AlphaFold model is a prediction.
+
+- `science_source` source `rcsb-pdb` — experimental entries. `search` can require a text query, an organism, a taxonomy id, a UniProt accession, a method, a maximum resolution, and a ligand component id together. `get` reads the entry. `part: "entities"` reads polymer chains and UniProt coverage. `part: "ligands"` reads nonpolymer components with SMILES and InChIKey. `fetch` with `format: "assembly"` saves the first biological assembly. An empty ligand list is not proof that nothing is bound. Polymer coverage includes residues that have no coordinates.
+- `science_source` source `alphafold` — predicted models keyed by UniProt accession. `get` returns every model AlphaFold lists, with mean pLDDT and the four confidence bands. `coverage` checks up to 25 accessions and reports the first listed model. `fetch` by id saves that model's predicted coordinate file. A missing accession is `not_found`.
+- `emdb` — Electron Microscopy Data Bank. `search` is one Solr page and reports the released-entry count separately from obsoleted rows. `entry` reads up to five accessions. `section` reads publications, map, sample, or imaging. `validation` reads average Q-score and atom inclusion, not a per-residue table. The map file is not downloaded. A fitted PDB id goes back to `science_source`.
+
+## Single cell
+
+Cell-type summaries and bulk tissue expression are separate lookups. The `single-cell` skill is the order of calls. [scvi-tools](https://github.com/scverse/scvi-tools) is named there and is not installed or trained. A command run on this machine is recorded with `analysis_run`.
+
+- `cellguide` — CZ CELLxGENE CellGuide. `search` matches a name to CL ids in the current snapshot. `cell` reads one cell type, including whether the description is `validated` or `gpt`. `markers` reads computational or canonical genes, at most 25. Computational rows keep human markers for all tissues together. `tissues` lists human UBERON tissues. `sources` names up to eight CELLxGENE collections. A `marker_score` is CellGuide's. Cell Ontology parents and children stay on `ols`.
+- `gtex` — GTEx Portal bulk RNA-seq. The default release is `gtex_v8` (GENCODE v26). `gtex_v10` uses GENCODE v39. `genes` maps a symbol to that release's versioned id. `expression` ranks median TPM. `top` lists the highest genes in one tissue and leaves out mitochondrial genes unless asked. `eqtl` returns one page of precomputed significant single-tissue eQTLs. A TPM is not a single-cell measurement. An empty eQTL page is not proof that a missing variant was tested and found negative. Per-sample TPM vectors are not returned.
+
+## Small molecules
+
+Compound identity, roles, measured affinities, reactions, and purchasable listings are separate lookups. The `small-molecules` skill is the order of calls. Local descriptors, fingerprints, substructure search, and conformers stay on `chem_toolkit`.
+
+- `science_source` source `pubchem` — name, SMILES, InChIKey, or CID search. `similarity_threshold` is a 2D Tanimoto percentage from 1 to 100. PubChem does not return a score or a total. `get` adds XLogP, TPSA, and related counts. `part: "bioassay"` reads summary rows. `part: "safety"` reads the GHS section. A missing GHS section is not proof of no hazard. This similarity is not a `chem_toolkit` fingerprint.
+- `chebi` — ChEBI, CC BY 4.0. `search` is one page. `entity` reads formula, SMILES, roles, and a short cross-reference list. `stars` 3 means ChEBI curated the entry. `ontology` reads direct relations. A wider class tree stays on `ols`.
+- `bindingdb` — measured Ki, Kd, IC50, and EC50 values in nM. `ligands` takes one UniProt accession and a cutoff of at most 10000 nM, default 1000. `targets` takes a SMILES and a Tanimoto cutoff. A leading `>` is above the tested range. The page is at most 15 rows. This is not a docking score.
+- `rhea` — biochemical reactions, CC BY 4.0. `search` accepts a ChEBI id, a full EC number, or equation text. `reaction` reads one master id. A master reaction is undirected. A partial EC number is refused. A ChEBI id matches that id only, and Rhea often stores the major species at pH 7.3.
+- `zinc` — ZINC22 through CartBlanche. `smiles` uses distance 0 to 3. `id` and `supplier` look up identifiers. `files` names the repository path and does not download it. `state: "pending"` returns a `task_id` to resume. A catalog can be make-on-demand or an annotation set. This is not a docking run.
+
+## External recipes
+
+MyGene, a bulk BioMart table, a KEGG dump, an EMDB map file, a docking program, and an scvi-tools training run are not in this package. The `external-recipes` skill is the page that says where each one lives.
+
+The small record stays on the tool that already answers it: `ensembl` and `science_source` for a gene id, `reactome` for a pathway, `emdb` for a map header, `science_source` and `zinc` for a compound, `cellguide` for a cell type. A file the user asks for stays in the workspace. `dataset_get` does not fetch EMDB maps. A program stays on the user's machine, or on `modal_run`, `runpod_run`, or `vastai_run` when it needs a GPU. `analysis_run` records a command the user runs. The skill does not write a docking or training command, and it does not install those programs.
+
 ## Protein design
 
 ProteinMPNN, LigandMPNN, and SolubleMPNN are public inverse-folding projects. The `protein-design` skill names their repositories and the structure file and chain they take. There is no tool, no vendored weights, and no design run. A pathogen protein, a toxin, or a way around a biosecurity check is out of scope. An existing PDB or AlphaFold entry stays on `science_source`. An AlphaFold model is a prediction.

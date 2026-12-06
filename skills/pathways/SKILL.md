@@ -36,4 +36,4 @@ Cite the source, the identifier, the release or retrieval date, and, for STRING,
 
 ## What this skill does not do
 
-It does not call KEGG. It does not download a Reactome gene-set file, draw a STRING image, or walk every interaction of a hub protein.
+It does not call KEGG. Load `external-recipes` for why a KEGG dump is not in this package. It does not download a Reactome gene-set file, draw a STRING image, or walk every interaction of a hub protein.

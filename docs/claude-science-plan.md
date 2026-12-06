@@ -13,7 +13,7 @@ The zips are Anthropic skill packages (`LicenseRef-Anthropic`). Do not copy thei
 5. Register the tool the same way as `cbioportal.js`: `package.json` `exports` and `files`, `presets/academic-harness/agent.cordis.yml`, and `cordis.patch.yml`.
 6. Add a node fixture that mocks `fetchJson`. Do not run Python.
 7. Update the README, `docs/README.md`, `docs/TOOLS.md`, and the guide that owns the tool (`docs/SEARCH.md`, `docs/SCIENCE-DATA.md`, or `docs/RESEARCH.md`).
-8. A new skill directory changes the catalogue count. Today it is **803**. Bump that number in `README.md`, `docs/README.md`, `docs/SKILLS.md`, `docs/ARCHITECTURE.md`, `docs/AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/legal/skill-licence-brief.md`, `docs/diagrams/capability-map.mmd`, `docs/diagrams/skills-map.mmd`, `docs/assets/diagrams/capability-map.svg`, `docs/assets/diagrams/skills-map.svg`, `scripts/test-phase7.mjs`, and `scripts/test-academic-harness.mjs`. Leave the historical "794" sentence in `docs/CHANGELOG.md`.
+8. A new skill directory changes the catalogue count. Today it is **807**. Bump that number in `README.md`, `docs/README.md`, `docs/SKILLS.md`, `docs/ARCHITECTURE.md`, `docs/AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/legal/skill-licence-brief.md`, `docs/diagrams/capability-map.mmd`, `docs/diagrams/skills-map.mmd`, `docs/assets/diagrams/capability-map.svg`, `docs/assets/diagrams/skills-map.svg`, `scripts/test-phase7.mjs`, and `scripts/test-academic-harness.mjs`. Leave the historical "794" sentence in `docs/CHANGELOG.md`.
 9. If the prompt or a core skill says ``load `skill-name` ``, run `node scripts/build-skills-core.mjs` so `skills-core.json` matches.
 10. Mark the folder done in the table below before asking to start the next one.
 
@@ -31,41 +31,13 @@ The zips are Anthropic skill packages (`LicenseRef-Anthropic`). Do not copy thei
 | Omics datasets | Tools `geo` (series search and one series; files are links), `arrayexpress` (search, experiment, file links, capped sample sheet), `pride` (search, project, partial protein index, PAD proteins), `metabolights` (capped accession list, study, file names), and `mgnify` (one page of studies, one study, one page of analyses). A hit is a dataset record, not a paper. Expression matrices, spectra, and reads are not downloaded. Skill `omics-datasets` is the call order. `literature_search` suggests the named archive, and `geo` for a deposited omics dataset. |
 | Pathways | Tools `reactome` (Analysis Service over-representation; p-values are Reactome's), `stringdb` (STRING 12.0 map, network, homology, best homologue), `intact` (interactor counts, one page of evidence, one interaction), and `complexportal` (participant search, complex record). A STRING score is not an IntAct interaction. KEGG is not included. The Reactome gene-set file is not downloaded, and an IntAct hub is not expanded. Skill `pathways` is the call order. |
 | Protein design | Skill `protein-design` only. It names [ProteinMPNN](https://github.com/dauparas/ProteinMPNN), [LigandMPNN](https://github.com/dauparas/LigandMPNN), and SolubleMPNN (soluble-trained weights in those projects) and the structure file and chain they take. No tool, no weights, and no design run. A pathogen protein, a toxin, or a biosecurity bypass is out of scope. |
+| Protein structure | `science_source` source `rcsb-pdb` now filters a search and reads polymer entities and nonpolymer ligands. Source `alphafold` reads every model, checks coverage for up to 25 accessions, and `fetch` by id saves the predicted coordinate file. An AlphaFold model stays a prediction. New tool `emdb` reads a map search, an entry, one section, and validation averages. The map file is not downloaded. Skill `protein-structure` is the call order. Local geometry stays `structure_toolkit`. |
+| Single cell | Tools `cellguide` (search, one cell type, computational or canonical markers, human tissues, source collections) and `gtex` (releases, tissues, versioned GENCODE ids, median TPM, top genes, one page of precomputed eQTLs). A CellGuide score is CellGuide's. A gpt description is machine-generated. GTEx TPM is bulk RNA-seq, not a single-cell measurement. scvi-tools is named and not run. `analysis_run` records a local command. Skill `single-cell` is the call order. |
+| Small molecules | `science_source` source `pubchem` now searches by SMILES, InChIKey, or CID, runs a 2D similarity percentage, and reads bioassay rows and the GHS section. New tools: `chebi`, `bindingdb`, `rhea`, and `zinc`. A ZINC listing is not a docking run, and the 3D file is not downloaded. A BindingDB value is a stored measurement in nM. Local chemistry stays `chem_toolkit`. Skill `small-molecules` is the call order. |
 
 ## Still to do
 
-Do these in order.
-
-### 1. Protein structure
-
-Zip: `claude-science/Protein structure-v20.zip`. Skill name: `sci-biochem-protein-structure`.
-
-| Service | Already here | Still to add |
-|---|---|---|
-| RCSB PDB | `science_source` source `rcsb-pdb` | Compare the zip's search and entry calls. Extend the adapter when a call is missing. |
-| AlphaFold DB | `science_source` source `alphafold` | Same. An AlphaFold model stays a prediction. |
-| EMDB | No | New tool for map and entry lookup. |
-
-Skill: `protein-structure`. Local geometry stays `structure_toolkit`.
-
-### 2. Single cell
-
-Zip: `claude-science/Single cell-v19.zip`. Skill name: `sci-bio-single-cell`.
-
-Services: CELLxGENE CellGuide, GTEx portal, scvi-tools. CellGuide and GTEx are web APIs and can be tools. scvi-tools is a Python library for analysis; point at it from the skill and do not add a second trainer. `analysis_run` remains the way a local command is recorded.
-
-Skill: `single-cell`.
-
-### 3. Small molecules
-
-Zip: `claude-science/Small molecules-v20.zip`. Skill name: `sci-chem-small-molecules`.
-
-| Service | Already here | Still to add |
-|---|---|---|
-| PubChem | `science_source` source `pubchem` | Extend the adapter if the zip's similarity or property calls are missing. |
-| ChEBI, BindingDB, Rhea, ZINC | No | New tools. Confirm each API on the web. ZINC and docking catalogs are lookups, not a docking run. |
-
-Local chemistry stays `chem_toolkit`. Skill: `small-molecules`.
+None. This was the last folder.
 
 ## After the last folder
 

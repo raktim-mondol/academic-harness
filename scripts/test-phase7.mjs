@@ -177,11 +177,11 @@ for (const marker of ['journal_search', 'paper_get', 'paper_context', 'openalex_
   check(searchRoutingSource.includes(marker), `search-routing.mmd missing ${marker}`)
 }
 const capabilityMapSource = readFileSync(join(root, 'docs/diagrams/capability-map.mmd'), 'utf8')
-for (const marker of ['paper_get', 'paper_context', 'deep_review', 'scientific-literature', 'bestpaper-writing', 'sciwrite', 'formal_papers', '803 skills', 'drugsfda', 'opentargets', 'cbioportal', 'civic', 'ensembl', 'proteinatlas', 'interpro', 'jaspar', 'rfam', 'ucsc', 'unibind', 'gnomad', 'geo', 'arrayexpress', 'pride', 'metabolights', 'mgnify', 'reactome', 'stringdb', 'intact', 'complexportal', 'ProteinMPNN']) {
+for (const marker of ['paper_get', 'paper_context', 'deep_review', 'scientific-literature', 'bestpaper-writing', 'sciwrite', 'formal_papers', '807 skills', 'drugsfda', 'opentargets', 'cbioportal', 'civic', 'ensembl', 'proteinatlas', 'interpro', 'jaspar', 'rfam', 'ucsc', 'unibind', 'gnomad', 'geo', 'arrayexpress', 'pride', 'metabolights', 'mgnify', 'reactome', 'stringdb', 'intact', 'complexportal', 'emdb', 'ProteinMPNN', 'cellguide', 'gtex', 'chebi', 'bindingdb', 'rhea', 'zinc', 'external-recipes']) {
   check(capabilityMapSource.includes(marker), `capability-map.mmd missing ${marker}`)
 }
 const skillsMapSource = readFileSync(join(root, 'docs/diagrams/skills-map.mmd'), 'utf8')
-for (const marker of ['803 skills', 'Best-Paper-Writing-Skill', 'sciwrite', 'literature']) {
+for (const marker of ['807 skills', 'Best-Paper-Writing-Skill', 'sciwrite', 'literature']) {
   check(skillsMapSource.includes(marker), `skills-map.mmd missing ${marker}`)
 }
 

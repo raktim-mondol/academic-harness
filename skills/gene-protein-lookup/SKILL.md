@@ -51,4 +51,4 @@ Cite the database, the id, and the retrieval date on the result.
 
 ## What this skill does not do
 
-Europe PMC abstracts for a list of PMIDs, PMCIDs, or DOIs are `pubmed_search` `lookup`. MyGene is not a separate tool: Ensembl cross-references and UniProt `resolve` answer the same id mapping. A bulk BioMart table is not a tool. Germline population frequencies are not here. Papers stay on `pubmed_search`.
+Europe PMC abstracts for a list of PMIDs, PMCIDs, or DOIs are `pubmed_search` `lookup`. MyGene is not a separate tool: Ensembl cross-references and UniProt `resolve` answer the same id mapping. A bulk BioMart table is not a tool. Load `external-recipes` for where those large lookups would live. Germline population frequencies are not here. Papers stay on `pubmed_search`.

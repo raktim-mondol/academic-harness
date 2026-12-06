@@ -2,6 +2,15 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.60.0
+
+Protein structure, single-cell, and small-molecule lookups. The Claude Science zips are not vendored. The catalogue is 807 skills.
+
+- **Protein structure.** `science_source` reads a filtered RCSB search, polymer chains, and bound components, and it reads AlphaFold coverage plus the predicted coordinate file. An AlphaFold model is a prediction. `emdb` reads a cryo-EM entry and map metadata. The map file is not downloaded. Local geometry stays `structure_toolkit`. The `protein-structure` skill is the order of calls.
+- **Single cell.** `cellguide` reads a CELLxGENE CellGuide cell type, its marker genes, and its human tissues. A marker score is CellGuide's, and a gpt description is machine-generated. `gtex` reads GTEx bulk median TPM and one page of precomputed eQTLs. That TPM is not a single-cell measurement. scvi-tools is not installed or trained. A local command is recorded with `analysis_run`. The `single-cell` skill is the order of calls.
+- **Small molecules.** PubChem on `science_source` now accepts a SMILES, InChIKey, or CID, a 2D similarity percentage, bioassay rows, and the GHS section. `chebi`, `bindingdb`, `rhea`, and `zinc` read curated entities, measured affinities, reactions, and ZINC listings. A ZINC listing is not a docking run. Local chemistry stays `chem_toolkit`. The `small-molecules` skill is the order of calls.
+- **External recipes.** `external-recipes` names MyGene, a bulk BioMart table, a KEGG dump, an EMDB map file, a docking program, and an scvi-tools training run. They stay outside the package. A command the user runs is recorded with `analysis_run` or a GPU runner. The skill does not write a docking or training command.
+
 ## 0.59.0
 
 Deposited omics archives, pathway and interaction lookups, and a protein-design pointer. The Claude Science zips are not vendored. The catalogue is 803 skills.

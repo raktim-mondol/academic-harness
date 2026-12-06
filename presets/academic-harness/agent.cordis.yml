@@ -797,6 +797,31 @@
 - id: complexportal
   name: academic-harness/complexportal
 
+# Experimental structures stay on science_source. Cryo-EM maps and entries are emdb.
+# An AlphaFold model is a prediction. Local geometry stays structure_toolkit.
+# See emdb.js and skills/protein-structure.
+- id: emdb
+  name: academic-harness/emdb
+
+# Cell types and bulk tissue expression. GTEx TPM is not a single-cell measurement.
+# scvi-tools is not installed or run. See cellguide.js, gtex.js, and skills/single-cell.
+- id: cellguide
+  name: academic-harness/cellguide
+- id: gtex
+  name: academic-harness/gtex
+
+# Small molecules. PubChem stays on science_source. ZINC is a catalog lookup, not a docking run.
+# Local chemistry stays on chem_toolkit. See chebi.js, bindingdb.js, rhea.js, zinc.js,
+# and skills/small-molecules.
+- id: chebi
+  name: academic-harness/chebi
+- id: bindingdb
+  name: academic-harness/bindingdb
+- id: rhea
+  name: academic-harness/rhea
+- id: zinc
+  name: academic-harness/zinc
+
 # Datasets and venue policy (Phase 5): DataCite dataset discovery with Zenodo/
 # Figshare file listings, and DOAJ + Sherpa Romeo OA policy. Both free; Sherpa
 # needs SHERPA_ROMERO_API_KEY for the policy half. See dataset-search.js and

@@ -1,6 +1,6 @@
 # Skills
 
-Academic Harness bundles **803 skills** in `skills/`. They are shipped with the plugin, seeded for filesystem discovery, and loaded through DSH's `skill` tool — no separate checkout or setup.
+Academic Harness bundles **807 skills** in `skills/`. They are shipped with the plugin, seeded for filesystem discovery, and loaded through DSH's `skill` tool — no separate checkout or setup.
 
 ![Skill sources](assets/diagrams/skills-map.svg)
 
@@ -28,7 +28,7 @@ Scientific skills are vendored into `skills/` from open-source catalogues, bundl
 | [`AER-Skills`](https://github.com/brycewang-stanford/AER-Skills) | 16 vendored skills (MIT) | `aer-skills` (router, plus shared docs, examples and templates) and 15 `aer-*` sub-skills covering the AER / AER:Insights / AEJ manuscript lifecycle: topic selection, causal identification (DiD, IV, RDD, SCM, shift-share), pre-registration, robustness, drafting, AER-style tables, consistency audit, referee simulation, AEA replication deposits, submission preflight, and R&R rebuttals. Economics-specific; for other fields use `causal-inference-scientist` or the writing skills |
 | Local, adapted from Wikipedia's "Signs of AI writing" | 1 adapted skill | `remove-ai-signs` — density-based prose style editing: AI-ish vocabulary clusters, formulaic rhythm, hedging boilerplate; preserves meaning, numbers, and citations. A style pass, not a detector-evasion tool |
 
-The remaining first-party workflow, tool, notebook, compute, and specialist-brief skills bring the total on disk to 803.
+The remaining first-party workflow, tool, notebook, compute, and specialist-brief skills bring the total on disk to 807.
 
 ## Workflow and tool skills
 
@@ -43,6 +43,10 @@ The remaining first-party workflow, tool, notebook, compute, and specialist-brie
 | `omics-datasets` | When to call `geo`, `arrayexpress`, `pride`, `metabolights`, and `mgnify`. A hit is a dataset record, not a paper |
 | `pathways` | When to call `reactome`, `stringdb`, `intact`, and `complexportal`. A STRING score is not an IntAct interaction |
 | `protein-design` | Names ProteinMPNN, LigandMPNN, and SolubleMPNN. Does not vendor weights or run a design |
+| `protein-structure` | When to call `science_source` and `emdb`. An AlphaFold model is a prediction. Local geometry stays `structure_toolkit` |
+| `single-cell` | When to call `cellguide` and `gtex`. GTEx TPM is not a single-cell measurement. scvi-tools is not run |
+| `small-molecules` | When to call `science_source`, `chebi`, `bindingdb`, `rhea`, and `zinc`. A ZINC listing is not a docking run |
+| `external-recipes` | Where MyGene, a bulk BioMart table, KEGG, an EMDB map, a docking program, and scvi-tools live. They are not in the package |
 | `claude-science` | Checked analysis, literature, citations, Grants.gov, and long PDFs, using the tools already here |
 | `ah-write-unit`, `ah-plan-section`, `ah-draft-from-plan`, `ah-fix-findings`, `ah-audit-section`, `ah-revise-from-review` | The writing engine's unit-level workflows; see [Writing](WRITING.md#academic-harness-engine) |
 | `ah-rsi` | Inspecting and steering the local RSI loop; see [RSI](RSI.md) |

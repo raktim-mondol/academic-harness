@@ -31,3 +31,6 @@ reports/deep-review-validity-corpus.json
 
 # Audit state and the frozen registry lookups (per workspace)
 .ah/
+
+# Local Claude Science source zips. The plugin ships the lookups, not these archives.
+claude-science/

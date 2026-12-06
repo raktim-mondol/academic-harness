@@ -1,10 +1,11 @@
 # Scientific data and toolkits
 
-This extends the harness from literature discovery to scientific databases and local molecular computation. Four preset-only tools; none needs a key.
+This extends the harness from literature discovery to scientific databases and local molecular computation. None of these tools needs a key.
 
 | Tool | Scope | State |
 |---|---|---|
 | [`science_source`](#science_source) | UniProt, RCSB PDB, AlphaFold DB, PubChem | Network, read-only |
+| [`emdb`](#emdb) | Electron Microscopy Data Bank maps and entries | Network, read-only |
 | [`chem_toolkit`](#chem_toolkit) | RDKit chemistry | Local |
 | [`seq_toolkit`](#seq_toolkit) | Sequences | Local, pure Python |
 | [`structure_toolkit`](#structure_toolkit) | gemmi structures | Local |
@@ -21,16 +22,17 @@ One tool, one adapter per database (`science-sources/*.js`).
 | Action | Behaviour |
 |---|---|
 | `catalog` | Sources, capabilities, auth, rate limit, license, and `ready` / `key_missing` state. |
-| `search` | Source query with a common record shape. `limit` 1–25 (default 10). |
-| `get` | One record by source id. UniProt `include_sequence` adds the sequence. |
-| `resolve` | UniProt→PDB (from the entry's cross-references), UniProt→AlphaFold, PubChem CID→InChIKey. |
-| `fetch` | Raw file or record from the source's own https hosts, capped at 1 MB (hard maximum 25 MB). `save_to` writes it inside the workspace and appends to `retrievals.jsonl`. |
+| `search` | Source query with a common record shape. `limit` 1–25 (default 10). RCSB search can also filter by organism, taxonomy id, UniProt accession, experimental method, maximum resolution, and ligand component id. Those filters combine with AND. A text query is optional when another RCSB criterion is set. |
+| `get` | One record by source id. `include_sequence` adds a UniProt, AlphaFold, or RCSB polymer sequence. RCSB `part` is `entry` (default), `entities`, or `ligands`. |
+| `coverage` | AlphaFold only. Which of up to 25 UniProt accessions have a predicted model. |
+| `resolve` | UniProt→PDB (from the entry's cross-references), UniProt→AlphaFold, UniProt→Ensembl gene, UniProt→NCBI GeneID, PubChem CID→InChIKey. |
+| `fetch` | Raw file from the source's own https hosts, capped at 1 MB (hard maximum 25 MB). `save_to` writes it inside the workspace and appends to `retrievals.jsonl`. An AlphaFold id fetches the predicted coordinate file. RCSB `format` is `cif`, `pdb`, or `assembly` (the first biological assembly). |
 
 | Source | Id help | Capabilities | License on records |
 |---|---|---|---|
 | `uniprot` | accession, e.g. `P69905` | search, get, resolve | CC BY 4.0 |
 | `rcsb-pdb` | `4HHB` | search, get, fetch | CC0 |
-| `alphafold` | UniProt accession | get, fetch | CC BY 4.0 |
+| `alphafold` | UniProt accession | get, coverage, fetch | CC BY 4.0 |
 | `pubchem` | CID, e.g. `2244` | search, get, resolve | NCBI public domain; depositor data may carry its own terms |
 
 Every record has `source`, `id`, `url`, `title`, `summary`, `fields`, `retrieved_at`, `license`, and `provenance` (`endpoint`, `query`, `adapter`, `adapter_version`). A missing field is `null`, never inferred.
@@ -41,15 +43,29 @@ Every record has `source`, `id`, `url`, `title`, `summary`, `fields`, `retrieved
 
 **Notes.**
 
-- RCSB search returns ids; details come from one batched GraphQL call, not one request per hit.
-- An AlphaFold record is labelled a prediction (`prediction_is_not_experiment: true`, title suffix `(predicted)`) and carries mean pLDDT.
-- `fetch` refuses plain http, any host not in the adapter's allow-list, and any `save_to` that escapes the workspace.
+- RCSB search returns ids; details come from one batched GraphQL call, not one request per hit. Computed models stay out unless `include_computed_models` is true. `ligand_comp_ids` lists only components linked covalently or through a metal. An empty ligand list is not proof that nothing is bound. Polymer coverage counts the deposited sample, including residues with no coordinates.
+- PubChem `namespace` is `name`, `smiles`, `inchikey`, or `cid`. `similarity_threshold` is a 2D Tanimoto percentage from 1 to 100. PubChem does not return a score or a total. `get` with `part` `bioassay` or `safety` reads assay rows or the GHS section. A missing GHS section is not proof of no hazard. That similarity is not a `chem_toolkit` fingerprint. ChEBI, BindingDB, Rhea, and ZINC are separate tools. A ZINC listing is not a docking run.
+- An AlphaFold record is labelled a prediction (`prediction_is_not_experiment: true`, title suffix `(predicted)`) and carries mean pLDDT and the four pLDDT bands. One accession can have several models. `coverage` reports the first listed model, which can be an isoform.
+- `fetch` refuses plain http, any host not in the adapter's allow-list, and any `save_to` that escapes the workspace. An AlphaFold file URL must be an https link under `alphafold.ebi.ac.uk/files`.
+
+## `emdb`
+
+Cryo-EM maps and entries from the Electron Microscopy Data Bank. Keyless. The `protein-structure` skill is the order of calls.
+
+| Action | Behaviour |
+|---|---|
+| `search` | One Solr page, at most 50 rows. `num_found_released` is the released facet. The page also contains obsoleted entries. |
+| `entry` | Up to five accessions (`EMD-11638`, `emd-11638`, or `11638`): title, status, resolution, fitted PDB ids, citation, and map header. |
+| `section` | `publications`, `map`, `sample`, or `imaging` from the same entry document. |
+| `validation` | Average Q-score, atom inclusion, and contour summaries. Per-residue tables are not returned. |
+
+A map file is not downloaded. A fitted PDB id is an experimental model for `science_source`. Local geometry of a saved coordinate file stays `structure_toolkit`. Cite EMDB and the accession. Terms: [EMBL-EBI](https://www.ebi.ac.uk/about/terms-of-use).
 
 ### Adding an adapter
 
-Add a file under `science-sources/` exporting an object with `id`, `name`, `version`, `baseUrl`, `hosts`, `auth`, `rateLimit`, `limiter`, `license`, `capabilities`, `idHelp`, and methods for each capability it lists (`search(params, deps)`, `get(params, deps)`, `resolve(params, deps)`), build records with `makeRecord`, make requests with `call` (both from `science-sources/common.js`), and register it in `science-sources/index.js`. A test enforces that an adapter advertises a capability if and only if it implements it, and every network test injects `deps.fetchJson`, so none touches the network. The adapters are exported as `academic-harness/science-sources/*`.
+Add a file under `science-sources/` exporting an object with `id`, `name`, `version`, `baseUrl`, `hosts`, `auth`, `rateLimit`, `limiter`, `license`, `capabilities`, `idHelp`, and methods for each capability it lists (`search(params, deps)`, `get(params, deps)`, `resolve(params, deps)`, and `coverage(params, deps)` when that source has it), build records with `makeRecord`, make requests with `call` (both from `science-sources/common.js`), and register it in `science-sources/index.js`. A test enforces that an adapter advertises a capability if and only if it implements it, and every network test injects `deps.fetchJson`, so none touches the network. The adapters are exported as `academic-harness/science-sources/*`.
 
-Not included, because of unstable APIs and licensing: ChEMBL, NCBI Gene / Ensembl, GEO, and Reactome are deferred. Use `domain_search`, `dataset_search`, or the `database-lookup` skill for those.
+ChEMBL is not a `science_source` adapter. Gene, expression, pathway, and ontology lookups that are not adapters have their own tools, listed in [Research](RESEARCH.md).
 
 ## `chem_toolkit`
 

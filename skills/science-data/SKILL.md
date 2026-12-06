@@ -1,6 +1,6 @@
 ---
 name: science-data
-description: Look up proteins, structures, and compounds in UniProt, RCSB PDB, AlphaFold DB, and PubChem with `science_source`, and compute on them locally with `chem_toolkit` (RDKit), `seq_toolkit` (sequences, ORFs, primer Tm, alignment), and `structure_toolkit` (chains, ligands, contacts, superposition). Use when a claim rests on a database record or a calculated molecular, sequence, or structural property and the source, retrieval date, license, and inputs must be recoverable.
+description: Look up proteins, structures, and compounds in UniProt, RCSB PDB, AlphaFold DB, and PubChem with `science_source`, cryo-EM maps with `emdb`, and compute on them locally with `chem_toolkit` (RDKit), `seq_toolkit` (sequences, ORFs, primer Tm, alignment), and `structure_toolkit` (chains, ligands, contacts, superposition). Use when a claim rests on a database record or a calculated molecular, sequence, or structural property and the source, retrieval date, license, and inputs must be recoverable. An AlphaFold model stays a prediction.
 allowed-tools: Read Write Edit Bash
 license: MIT
 metadata:
@@ -11,8 +11,8 @@ metadata:
 # Science data
 
 > **In Academic Harness:** `science_source` is the read-only, keyless database
-> layer; `chem_toolkit`, `seq_toolkit`, and `structure_toolkit` are local
-> computation. Retrievals are logged to `.dsh/science/retrievals.jsonl` and every
+> layer, and `emdb` is the cryo-EM map and entry lookup. `chem_toolkit`,
+> `seq_toolkit`, and `structure_toolkit` are local computation. Retrievals are logged to `.dsh/science/retrievals.jsonl` and every
 > toolkit run to `.dsh/science/runs.jsonl` with input hashes and tool versions.
 > They report what a source or a calculation says; they do not judge the science.
 
@@ -21,8 +21,12 @@ metadata:
 | Need | Tool |
 |---|---|
 | Find or read a record (protein, PDB entry, predicted structure, compound) | `science_source` `search` / `get` |
+| RCSB chains or bound components | `science_source` `get` with `part` `entities` or `ligands` |
+| Which accessions have an AlphaFold model | `science_source` `coverage` |
 | Map an id to another database | `science_source` `resolve` (UniProt→PDB, UniProt→AlphaFold, UniProt→Ensembl gene, UniProt→NCBI GeneID, PubChem CID→InChIKey) |
-| Get a structure file into the workspace | `science_source` `fetch` with `id` and `save_to` |
+| Get a structure file into the workspace | `science_source` `fetch` with `id` and `save_to`. An AlphaFold id is the predicted coordinate file |
+| Cryo-EM map or EMDB entry | `emdb`. The map file is not downloaded |
+| Order of structure calls | load `protein-structure` |
 | Validate, standardize, or describe SMILES; similarity; substructure; conformers | `chem_toolkit` |
 | Sequence stats, translation, ORFs, primer Tm, pairwise alignment | `seq_toolkit` |
 | Chains, deposited ligands, residue contacts, RMSD between structures | `structure_toolkit` |
@@ -51,7 +55,13 @@ metadata:
 ## Guardrails
 
 - **AlphaFold is a prediction.** Never describe an AlphaFold model as an
-  experimental structure; report mean pLDDT with it and note low-confidence regions.
+  experimental structure. Report mean pLDDT and the model id. `coverage` can
+  name an isoform's model. `fetch` by id saves the predicted coordinates.
+- **An empty RCSB ligand list is not absence.** Sugar chains are branched
+  entities, and a short peptide is a polymer. Ions and buffers are nonpolymer
+  components.
+- **EMDB does not download the map.** Keep released entries (`current_status`
+  REL). A fitted PDB id goes back to `science_source`. A Q-score is an average.
 - **An empty search is not absence.** "No match" means this query on this source.
 - **PDB ligands include additives.** Ions, buffers, and cryoprotectants appear in
   `ligands`; do not call them bound ligands without the paper's support.
@@ -65,7 +75,7 @@ metadata:
 - **Not covered here:** BLAST and database sequence search, docking, free-energy or
   quantum calculations, toxicity prediction, and astronomy files. Name the right
   tool or say it is not available; do not approximate it. AlphaGenome, ChEMBL,
-  ClinVar, gnomAD, GTEx, Reactome, STRING, and the other
+  ClinVar, gnomAD, Reactome, STRING, and the other
   databases named in `scientific-literature` are not `science_source` adapters.
   A gene id, ortholog, sequence, or region is `ensembl`. Tissue expression is
   `proteinatlas`. Domains are `interpro`. GO annotations are `quickgo`. An
@@ -75,7 +85,7 @@ metadata:
   binding sites are `unibind`. Load `gene-regulation` for that order. Do not invent their
   records. Tumor cohorts and copy number are `cbioportal`.
   Curated clinical evidence for a cancer variant is `civic`. Load `cancer-genomics`
-  for the order of those calls. Load `scientific-literature` when the task is a
+  for the order of those calls. A cell type is `cellguide`. GTEx bulk TPM or an eQTL is `gtex`. Load `single-cell` for that order. A ChEBI entity is `chebi`. A measured affinity is `bindingdb`. A reaction is `rhea`. A ZINC listing is `zinc` and is not a docking run. Load `small-molecules` for that order. Load `scientific-literature` when the task is a
   paper's measurement table or a citation check rather than a database record.
 
 ## Failure states

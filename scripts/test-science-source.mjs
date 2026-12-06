@@ -33,6 +33,38 @@ function fakeFetchJson(url, options = {}) {
   if (url.includes('rest.uniprot.org/uniprotkb/BLOCK')) return Promise.resolve({ ok: false, status: 403, error: 'HTTP 403' })
   if (url.includes('rest.uniprot.org/uniprotkb/SLOW')) return Promise.resolve({ ok: false, status: 429, error: 'HTTP 429' })
   if (url.includes('search.rcsb.org')) return Promise.resolve({ ok: true, status: 200, data: { total_count: 2, result_set: [{ identifier: '4HHB' }, { identifier: '1A3N' }] } })
+  if (url.includes('/rest/v1/core/entry/4HHB')) {
+    return Promise.resolve({ ok: true, status: 200, data: {
+      rcsb_id: '4HHB',
+      rcsb_entry_info: { polymer_entity_count: 2, nonpolymer_entity_count: 1, branched_entity_count: 0 },
+      rcsb_entry_container_identifiers: { polymer_entity_ids: ['1', '2'], non_polymer_entity_ids: ['3'] },
+    } })
+  }
+  if (url.includes('/rest/v1/core/entry/9ZZZ')) return Promise.resolve({ ok: false, status: 404, error: 'HTTP 404' })
+  if (url.includes('/polymer_entity/4HHB/1')) {
+    return Promise.resolve({ ok: true, status: 200, data: {
+      rcsb_id: '4HHB_1',
+      rcsb_polymer_entity: { pdbx_description: 'Hemoglobin subunit alpha', pdbx_number_of_molecules: 2 },
+      rcsb_polymer_entity_container_identifiers: {
+        entry_id: '4HHB', entity_id: '1', asym_ids: ['A', 'C'], auth_asym_ids: ['A', 'C'], uniprot_ids: ['P69905'],
+        reference_sequence_identifiers: [{ database_name: 'UniProt', database_accession: 'P69905', entity_sequence_coverage: 1 }],
+      },
+      entity_poly: { rcsb_entity_polymer_type: 'Protein', rcsb_sample_sequence_length: 141, pdbx_seq_one_letter_code_can: 'VLSPA' },
+      rcsb_entity_source_organism: [{ ncbi_scientific_name: 'Homo sapiens', ncbi_taxonomy_id: 9606 }],
+    } })
+  }
+  if (url.includes('/nonpolymer_entity/4HHB/3')) {
+    return Promise.resolve({ ok: true, status: 200, data: {
+      pdbx_entity_nonpoly: { comp_id: 'HEM', name: 'HEME' },
+      rcsb_nonpolymer_entity_container_identifiers: { entity_id: '3', nonpolymer_comp_id: 'HEM', auth_asym_ids: ['A'] },
+    } })
+  }
+  if (url.includes('/chemcomp/HEM')) {
+    return Promise.resolve({ ok: true, status: 200, data: {
+      chem_comp: { id: 'HEM', name: 'HEME', formula: 'C34 H32 Fe N4 O4', formula_weight: 616.487, type: 'non-polymer' },
+      rcsb_chem_comp_descriptor: { InChIKey: 'RNQMHXMGXVQRMV-RGGAHWMASA-L', SMILES_stereo: 'CC1=C' },
+    } })
+  }
   if (url.includes('data.rcsb.org/graphql')) {
     const ids = JSON.parse(options.body).variables.ids
     return Promise.resolve({ ok: true, status: 200, data: { data: { entries: ids.filter((id) => id !== '9ZZZ').map((id) => ({
@@ -42,12 +74,23 @@ function fakeFetchJson(url, options = {}) {
     })) } } })
   }
   if (url.includes('alphafold.ebi.ac.uk/api/prediction/P69905')) {
-    return Promise.resolve({ ok: true, status: 200, data: [{ uniprotAccession: 'P69905', entryId: 'AF-P69905-F1', uniprotDescription: 'Hemoglobin subunit alpha', globalMetricValue: 98.06, latestVersion: 6, cifUrl: 'https://alphafold.ebi.ac.uk/files/x.cif' }] })
+    return Promise.resolve({ ok: true, status: 200, data: [{ uniprotAccession: 'P69905', entryId: 'AF-P69905-F1', modelEntityId: 'AF-P69905-F1', uniprotDescription: 'Hemoglobin subunit alpha', globalMetricValue: 98.06, latestVersion: 6, sequence: 'VLSPADKTNV', fractionPlddtVeryHigh: 0.9, cifUrl: 'https://alphafold.ebi.ac.uk/files/x.cif', pdbUrl: 'https://alphafold.ebi.ac.uk/files/x.pdb' }] })
   }
+  if (url.includes('alphafold.ebi.ac.uk/api/prediction/BAD')) return Promise.resolve({ ok: false, status: 400, error: 'HTTP 400' })
   if (url.includes('alphafold.ebi.ac.uk/api/prediction/')) return Promise.resolve({ ok: false, status: 404, error: 'HTTP 404' })
   if (url.includes('/compound/name/aspirin/cids')) return Promise.resolve({ ok: true, status: 200, data: { IdentifierList: { CID: [2244, 9999] } } })
   if (url.includes('/compound/name/zzzz/cids')) return Promise.resolve({ ok: false, status: 404, error: 'HTTP 404' })
   if (url.includes('/compound/cid/999999/property')) return Promise.resolve({ ok: true, status: 200, data: { PropertyTable: { Properties: [{ CID: 999999 }] } } })
+  if (url.includes('fastsimilarity_2d')) {
+    const body = new URLSearchParams(options.body)
+    return Promise.resolve({ ok: true, status: 200, data: { IdentifierList: { CID: body.get('smiles') === 'CC(=O)O' ? [2244] : [] } } })
+  }
+  if (url.includes('/assaysummary/')) {
+    return Promise.resolve({ ok: true, status: 200, data: { Table: { Columns: { Column: ['AID', 'Activity Outcome'] }, Row: [{ Cell: ['123', 'Active'] }, { Cell: ['124', 'Inactive'] }] } } })
+  }
+  if (url.includes('/pug_view/')) {
+    return Promise.resolve({ ok: true, status: 200, data: { Record: { RecordTitle: 'Aspirin', Section: [{ TOCHeading: 'GHS Classification', Information: [{ Name: 'Signal', Value: { StringWithMarkup: [{ String: 'Danger' }] } }, { Name: 'GHS Hazard Statements', Value: { StringWithMarkup: [{ String: 'H302: Harmful if swallowed' }] } }] }], Reference: [{}, {}] } } })
+  }
   if (url.includes('/compound/cid/')) {
     return Promise.resolve({ ok: true, status: 200, data: { PropertyTable: { Properties: [{ CID: 2244, Title: 'Aspirin', MolecularFormula: 'C9H8O4', MolecularWeight: '180.16', SMILES: 'CC(=O)OC1=CC=CC=C1C(=O)O', InChIKey: 'BSYNRYMUTXBXSQ-UHFFFAOYSA-N' }] } } })
   }
@@ -61,14 +104,14 @@ try {
   let tool
   apply({ tools: { register: (registered) => { tool = registered } } })
   eq(tool.name, 'science_source', 'tool name')
-  eq(tool.parameters.properties.action.enum, ['catalog', 'search', 'get', 'fetch', 'resolve'], 'action enum')
+  eq(tool.parameters.properties.action.enum, ['catalog', 'search', 'get', 'coverage', 'fetch', 'resolve'], 'action enum')
   eq(tool.parameters.properties.source.enum, ADAPTERS.map((a) => a.id), 'source enum follows the registry')
 
   // Adapter contract: every adapter declares the documented fields and only implements what it advertises
   for (const adapter of ADAPTERS) {
     for (const key of ['id', 'name', 'baseUrl', 'hosts', 'rateLimit', 'license', 'capabilities', 'idHelp']) ok(adapter[key] != null, `${adapter.id}.${key}`)
     ok(adapter.auth === null, `${adapter.id} is keyless`)
-    for (const capability of ['search', 'get', 'resolve']) {
+    for (const capability of ['search', 'get', 'resolve', 'coverage']) {
       eq(adapter.capabilities.includes(capability), typeof adapter[capability] === 'function', `${adapter.id} advertises ${capability} iff implemented`)
     }
     if (adapter.capabilities.includes('fetch')) ok(adapter.hosts.length > 0, `${adapter.id} fetch has a host allow-list`)
@@ -129,13 +172,42 @@ try {
   eq((await call({ action: 'get', source: 'rcsb-pdb', id: '4hhb' })).record.id, '4HHB', 'pdb id upper-cased')
   eq((await call({ action: 'get', source: 'rcsb-pdb', id: 'not a pdb id' })).state, 'bad_request', 'bad pdb id refused before any request')
   eq((await call({ action: 'get', source: 'rcsb-pdb', id: '9ZZZ' })).state, 'not_found', 'absent entry -> not_found')
+  calls.length = 0
+  const filtered = await call({ action: 'search', source: 'rcsb-pdb', uniprot_accession: 'P69905', experimental_method: 'x-ray diffraction', limit: 2 })
+  const searchBody = JSON.parse(calls.find((item) => item.url.includes('search.rcsb.org')).body)
+  eq(searchBody.query.type, 'group', 'rcsb filters AND together')
+  eq(searchBody.request_options.results_content_type, ['experimental'], 'computed models stay out unless asked')
+  eq(filtered.records.map((row) => row.id), ['4HHB', '1A3N'], 'filtered search still hydrates entries')
+  const beforeBadMethod = calls.length
+  eq((await call({ action: 'search', source: 'rcsb-pdb', experimental_method: 'magic' })).state, 'bad_request', 'unknown method refused')
+  eq(calls.length, beforeBadMethod, 'unknown method makes no request')
+  eq((await call({ action: 'search', source: 'rcsb-pdb' })).state, 'bad_request', 'rcsb search needs a criterion')
+  const entities = await call({ action: 'get', source: 'rcsb-pdb', id: '4hhb', part: 'entities', entity_ids: '1', include_sequence: true })
+  eq(entities.entities[0].uniprot_ids, ['P69905'], 'polymer entity keeps the UniProt id')
+  eq(entities.entities[0].sequence, 'VLSPA', 'polymer sequence on request')
+  eq((await call({ action: 'get', source: 'rcsb-pdb', id: '9ZZZ', part: 'entities' })).state, 'not_found', 'missing entry has no entities')
+  const ligands = await call({ action: 'get', source: 'rcsb-pdb', id: '4HHB', part: 'ligands', entity_ids: '3' })
+  eq(ligands.ligands[0].chem_comp.inchikey, 'RNQMHXMGXVQRMV-RGGAHWMASA-L', 'ligand InChIKey')
+  ok(ligands.note.includes('not proof'), 'empty ligand list is not absence')
+  eq((await call({ action: 'get', source: 'uniprot', id: 'P69905', part: 'ligands' })).state, 'not_supported', 'ligands are an RCSB view')
 
   // alphafold: a prediction is labelled as one
   const af = await call({ action: 'get', source: 'alphafold', id: 'P69905' })
   eq(af.record.fields.prediction_is_not_experiment, true, 'prediction flag')
   ok(af.record.title.endsWith('(predicted)'), 'title marks prediction')
+  eq(af.record.fields.n_models, 1, 'model count')
+  eq(af.record.fields.sequence, undefined, 'sequence omitted by default')
+  eq(af.record.fields.fraction_plddt.very_high, 0.9, 'pLDDT band')
+  const afSeq = await call({ action: 'get', source: 'alphafold', id: 'P69905', include_sequence: true })
+  eq(afSeq.record.fields.sequence, 'VLSPADKTNV', 'sequence on request')
   eq((await call({ action: 'get', source: 'alphafold', id: 'Q00000' })).state, 'not_found', 'no prediction -> not_found')
   eq((await call({ action: 'search', source: 'alphafold', query: 'x' })).state, 'not_supported', 'alphafold has no search')
+  const coverage = await call({ action: 'coverage', source: 'alphafold', ids: 'P69905, Q00000, P69905' })
+  eq(coverage.records.map((row) => row.has_model), [true, false], 'coverage says which accessions have a model')
+  eq(coverage.n_duplicate_skipped, 1, 'duplicate accession counted once')
+  eq(coverage.records[0].global_plddt, 98.06, 'coverage keeps the first model pLDDT')
+  ok(coverage.note.includes('prediction'), 'coverage names a prediction')
+  eq((await call({ action: 'coverage', source: 'rcsb-pdb', ids: '4HHB' })).state, 'not_supported', 'coverage is alphafold only')
 
   // pubchem
   const pc = await call({ action: 'search', source: 'pubchem', query: 'aspirin', limit: 1 })
@@ -145,6 +217,15 @@ try {
   ok((await call({ action: 'search', source: 'pubchem', query: 'zzzz' })).note.includes('not proof'), 'empty search is not proof of absence')
   eq((await call({ action: 'get', source: 'pubchem', id: '999999' })).state, 'not_found', 'stub record -> not_found')
   eq((await call({ action: 'get', source: 'pubchem', id: 'aspirin' })).state, 'bad_request', 'non-numeric cid refused')
+  const similar = await call({ action: 'search', source: 'pubchem', query: 'CC(=O)O', similarity_threshold: 90, limit: 5 })
+  eq(similar.records[0].id, '2244', 'pubchem similarity resolves CIDs')
+  ok(similar.note.includes('percent'), 'similarity threshold is a percentage')
+  eq((await call({ action: 'search', source: 'pubchem', query: 'CC(=O)O', similarity_threshold: 0.9 })).state, 'bad_request', 'a fraction is not a PubChem percentage')
+  const assays = await call({ action: 'get', source: 'pubchem', id: '2244', part: 'bioassay' })
+  eq(assays.rows[0].outcome, 'Active', 'bioassay outcome')
+  const safety = await call({ action: 'get', source: 'pubchem', id: '2244', part: 'safety' })
+  eq(safety.found, true, 'GHS section found')
+  eq(safety.ghs.signals, ['Danger'], 'GHS signal')
 
   // validation
   await assert.rejects(call({ action: 'nope' }), /action must be one of/); checks += 1
@@ -165,6 +246,10 @@ try {
   ok(/^sha256:[0-9a-f]{64}$/.test(fetched.sha256), 'fetch hash')
   const ledger = readFileSync(workspace.path('.dsh/science/retrievals.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
   eq([ledger.length, ledger[0].source, ledger[0].path, ledger[0].license], [1, 'rcsb-pdb', 'structures/4HHB.cif', 'CC0-1.0'], 'retrieval ledger entry')
+  eq((await call({ action: 'fetch', source: 'rcsb-pdb', id: '4HHB', format: 'assembly' }, { fetchText: fakeText })).url, 'https://files.rcsb.org/download/4HHB-assembly1.cif', 'assembly fetch url')
+  const afFile = await call({ action: 'fetch', source: 'alphafold', id: 'P69905' }, { fetchText: fakeText })
+  eq(afFile.url, 'https://alphafold.ebi.ac.uk/files/x.cif', 'alphafold fetch saves the predicted coordinate file')
+  ok(afFile.note.includes('prediction'), 'fetched AlphaFold file stays a prediction')
   eq((await call({ action: 'fetch', source: 'rcsb-pdb', url: 'https://evil.example/x.cif' }, { fetchText: fakeText })).state, 'not_supported', 'foreign host refused')
   eq((await call({ action: 'fetch', source: 'rcsb-pdb', url: 'http://files.rcsb.org/download/4HHB.cif' }, { fetchText: fakeText })).state, 'not_supported', 'plain http refused')
   eq((await call({ action: 'fetch', source: 'uniprot', url: 'https://rest.uniprot.org/x' }, { fetchText: fakeText })).state, 'not_supported', 'adapter without fetch')

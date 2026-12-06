@@ -7,6 +7,7 @@ Use the native tool. For a database in the unconnected list, say it is not conne
 | Need | Use |
 |---|---|
 | UniProt, RCSB PDB, AlphaFold DB, PubChem | `science_source` |
+| Cryo-EM map or EMDB entry | `emdb` |
 | Local chemistry, sequence, or structure arithmetic | `chem_toolkit`, `seq_toolkit`, `structure_toolkit` |
 | Find papers | `literature_search`, then `paper_get` |
 | Open-access PDF | `paper_download` |
@@ -18,4 +19,4 @@ Use the native tool. For a database in the unconnected list, say it is not conne
 
 Not connected, so not a source you may cite from memory: AlphaGenome, ChEMBL, ClinVar, dbSNP, EMBL-EBI OLS, ENCODE cCREs, Ensembl, Foldseek, gnomAD, GTEx, Human Protein Atlas, InterPro, JASPAR, NCBI sequence fetch, Open Targets, Predicting the Past, a remote protein MSA or similarity search, PyMOL rendering, QuickGO, Reactome, STRING, UCSC conservation, UniBind.
 
-`structure_toolkit` reads a structure file already in the workspace. It does not render a PyMOL session. AlphaFold records from `science_source` are predictions.
+`structure_toolkit` reads a structure file already in the workspace. It does not render a PyMOL session. AlphaFold records and fetched coordinate files from `science_source` are predictions. An EMDB map file is not downloaded. Load `protein-structure` for the order of those calls.

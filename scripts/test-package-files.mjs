@@ -80,5 +80,10 @@ check('the vendored engine and PaperMemory sources are shipped', () => {
   for (const p of ['vendor/academic-harness/pyproject.toml', 'vendor/academic-harness/ah/hooks.py', 'vendor/papermemory/pyproject.toml']) assert.ok(shipped.has(p), `${p} missing`)
 })
 
+check('claude-science source zips are not shipped', () => {
+  const leaked = [...shipped].filter((p) => p === 'claude-science' || p.startsWith('claude-science/'))
+  assert.deepEqual(leaked, [], 'claude-science/ is in the package')
+})
+
 if (process.exitCode) console.error('package files: FAILED')
 else console.log(`package files: ${passed} checks passed`)
