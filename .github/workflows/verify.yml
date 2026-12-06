@@ -31,7 +31,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '24.23.0'
 
       # npm ci installs exactly what package-lock.json records and fails if package.json has drifted from it.
       - name: Install plugin dependencies
@@ -113,11 +113,11 @@ jobs:
             exit 1
           fi
 
-      # Pin the CLI to npm's current latest line. An unpinned CLI plus a
-      # web-app override once sent npm into a peer-resolution loop that OOM'd
-      # the runner (~1h, exit 134).
+      # Pin the CLI. An unpinned install plus a web-app override once sent
+      # npm into a peer-resolution loop that OOM'd the runner (~1h, exit 134).
+      # npm's latest tag can lag; this pin is the validated prerelease.
       - name: Install the dsh CLI
-        run: npm install -g @deepseek-ai/dsh@0.2.2-rc.5
+        run: npm install -g @deepseek-ai/dsh@0.2.3-alpha.4
 
       # The approval and trust code asks through the host approval service and
       # a `tools/pre-execute` ask. The plugin's fake-host tests cannot see the

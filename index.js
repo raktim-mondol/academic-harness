@@ -8,6 +8,7 @@ import { applyMermaidRender } from './mermaid-render.js'
 import { applyModalRun } from './modal-run.js'
 import { applyRunpodRun } from './runpod-run.js'
 import { applyVastaiRun } from './vastai-run.js'
+import { applySshRun } from './ssh-run.js'
 import { applyWorkflows } from './workflows.js'
 import { applyScientificResult } from './scientific-result.js'
 import { seed } from './seed.js'
@@ -37,6 +38,7 @@ export function apply(ctx, config) {
   applyModalRun(ctx)
   applyRunpodRun(ctx)
   applyVastaiRun(ctx)
+  applySshRun(ctx)
   applyWorkflows(ctx)
   applyScientificResult(ctx)
 }

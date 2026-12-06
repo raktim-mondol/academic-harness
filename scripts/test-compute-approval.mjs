@@ -16,6 +16,7 @@ process.env.ACADEMIC_HARNESS_SKIP_INSTALL = '1'
 process.env.DSH_HOME = makeWorkspace('ah-compute-approval-home-').cwd // the prompt reads the spend ledger under $DSH_HOME
 const hooks = await import('../academic-harness-hooks.js')
 const { computeApprovalReason, describeComputeCall, PAID_COMPUTE_TOOLS } = await import('../compute-approval.js')
+const { sshApprovalReason } = await import('../ssh-run.js')
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ws = makeWorkspace('ah-compute-approval-')
@@ -35,6 +36,20 @@ function check(label, fn) {
 
 await check('the three paid tools are exactly the approval list', () => {
   assert.deepEqual([...PAID_COMPUTE_TOOLS].sort(), ['modal_run', 'runpod_run', 'vastai_run'])
+  assert.equal(PAID_COMPUTE_TOOLS.has('ssh_run'), false)
+  assert.equal(describeComputeCall('ssh_run', { host: 'gadi', command: 'nvidia-smi' }), null)
+})
+
+await check('ssh_run asks on every call and names the host and command', async () => {
+  for (let i = 0; i < 2; i += 1) {
+    const decision = await preExecute('ssh_run', { host: 'gadi', command: 'qsub job.pbs', timeout_sec: 120 })
+    assert.equal(decision.kind, 'ask', `ssh_run call ${i + 1} should ask`)
+    assert.match(decision.reason, /gadi/)
+    assert.match(decision.reason, /qsub job\.pbs/)
+    assert.match(decision.reason, /Confirm/)
+    assert.doesNotMatch(decision.reason, /rent|\$/)
+  }
+  assert.match(sshApprovalReason({ host: 'user@gadi.nci.org.au', command: 'ls' }), /user@gadi\.nci\.org\.au/)
 })
 
 for (const name of PAID_COMPUTE_TOOLS) {

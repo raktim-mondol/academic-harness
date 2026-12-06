@@ -23,7 +23,7 @@ are reported separately from `unknown`/`not_checked` states, never as a pass.
 | 1. Scope | the brief, optional preregistration | nothing is run |
 | 2. Prior art and hypotheses | search tools, PaperMemory, `coscientist`, `coscientist_verify novelty` | nothing is run; the researcher selects or rejects hypotheses |
 | 3. Plan and baseline | `analysis_run plan`, `experiment_log start`, `dataset_get`, `data_profile` | nothing is run; missing inputs are listed |
-| 4. Pilot or slice | `analysis_run run`, `experiment_log log`, optional `runpod_run`/`modal_run`/`vastai_run` | the exact command, data transfer, environment, and cost bound |
+| 4. Pilot or slice | `analysis_run run`, `experiment_log log`, optional `ssh_run`/`runpod_run`/`modal_run`/`vastai_run` | the exact command, data transfer, environment, and cost bound |
 | 5. Compare and repeat | scoped `compare`/`best`, `replicates`, `branches` | nothing is run; no winning seed or significance claim |
 | 6. Follow-up | `ablation`, optional `coscientist trace` | any new execution |
 | 7. Draft and review | `provenance_audit`, `deep_review estimate`, `rebuttal` | a full review or any manuscript edit |

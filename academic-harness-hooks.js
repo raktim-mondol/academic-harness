@@ -18,6 +18,7 @@
  */
 import { ahEnv, cliArgs, DSH_STATE_FOOTER, ensureAcademicHarnessInstalled, findAhRoot, LOG, run } from './academic-harness-cli.js'
 import { computeApprovalReason, PAID_COMPUTE_TOOLS } from './compute-approval.js'
+import { sshApprovalReason } from './ssh-run.js'
 import { describeSessionBudget, refusalText } from './compute-ledger.js'
 import { emitGate } from './rsi-bus.js'
 
@@ -276,6 +277,10 @@ export function apply(ctx) {
         kind: 'ask',
         reason: 'Author-only Academic Harness act (waive, accept/reject a fact, approve a brief or plan, verify a claim, decline a review item, fill provenance, approve a disclosure, admit a rubric criterion). Confirm to run it.',
       }
+    }
+    if (exec?.name === 'ssh_run') {
+      // The user's own host has no rental price. Every call still asks, and shows the host and command.
+      return { kind: 'ask', reason: sshApprovalReason(exec.arguments) }
     }
     if (PAID_COMPUTE_TOOLS.has(exec?.name)) {
       // Rented hardware bills by the hour, so every call asks, in any workspace. A run that cannot fit

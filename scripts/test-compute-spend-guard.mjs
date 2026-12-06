@@ -18,6 +18,7 @@ for (const key of ['MODAL_TOKEN_ID', 'MODAL_TOKEN_SECRET', 'RUNPOD_API_KEY', 'VA
 const { applyModalRun } = await import('../modal-run.js')
 const { applyRunpodRun } = await import('../runpod-run.js')
 const { applyVastaiRun } = await import('../vastai-run.js')
+const { applySshRun } = await import('../ssh-run.js')
 const { guardSpend, ledgerFile, sessionSpend } = await import('../compute-ledger.js')
 const hooks = await import('../academic-harness-hooks.js')
 const { KEY_FIELDS } = await import('../settings-keys.js')
@@ -46,6 +47,15 @@ function toolsOf() {
   return Object.fromEntries(tools.map((t) => [t.name, t]))
 }
 const tools = toolsOf()
+
+await check('ssh_run is outside the spend ledger', async () => {
+  const sshTools = []
+  applySshRun({ tools: { register: (t) => sshTools.push(t) } })
+  const result = await sshTools[0].execute({ host: '-oProxyCommand=id', command: 'true' }, exec())
+  assert.equal(result.error, 'invalid_host')
+  assert.equal(result.spend, undefined)
+  assert.deepEqual(rows(), [])
+})
 
 await check('the cap is a Settings field', () => {
   assert.ok(KEY_FIELDS.includes('COMPUTE_SESSION_CAP_USD'))

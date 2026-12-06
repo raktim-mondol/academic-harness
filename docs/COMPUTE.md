@@ -1,16 +1,41 @@
 # Remote compute
 
-`runpod_run`, `modal_run`, and `vastai_run` offload a command to a remote CPU/GPU instance — upload inputs, run, download outputs, and always terminate when done.
+`ssh_run` runs a command on a machine you already reach with ssh. `runpod_run`, `modal_run`, and `vastai_run` rent a remote CPU/GPU instance, upload inputs, run, download outputs, and always terminate when done.
 
 ![Remote compute flow](assets/diagrams/compute-flow.svg)
 
-| Tool | Provider | Default instance | Persistent storage | Credentials |
+| Tool | Where it runs | Default | Persistent storage | Credentials |
 |---|---|---|---|---|
+| `ssh_run` | A host you already SSH to | the `host` you pass | none; the run directory is removed after outputs are copied back | your ssh config, keys, and agent |
 | `runpod_run` | Runpod on-demand Pods (REST v2) | `rtx4090` | `volume_name` (network volume) | `RUNPOD_API_KEY` |
 | `modal_run` | Modal Sandboxes | `cpu` | `volume_name` (Modal Volume) | `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` |
 | `vastai_run` | Vast.ai marketplace | `rtx4090` | `volume_id` (pre-created volume) | `VAST_API_KEY` |
 
-Pick by job shape: Runpod for a predictable pod and a curated GPU list; Modal for Python-friendly sandboxes and Modal Volumes; Vast.ai when cost matters — it searches live offers and rents the cheapest verified machine, with spot bidding and offer pinning.
+Pick by job shape: your own SSH host when you name one (a university server, NCI Gadi, or any other destination). Runpod for a predictable pod and a curated GPU list; Modal for Python-friendly sandboxes and Modal Volumes; Vast.ai when cost matters — it searches live offers and rents the cheapest verified machine, with spot bidding and offer pinning.
+
+## Your own SSH
+
+`ssh_run` runs `ssh` on this computer. Pass `host` as you would type it: a `~/.ssh/config` alias such as `gadi`, or `user@gadi.nci.org.au`. The tool reads no private key. Your config, agent, and `known_hosts` decide how to log in. A host key your ssh client does not already accept stops the run; check it yourself with `ssh <host>`, then retry.
+
+The first attempt is non-interactive. If the server offers a password or MFA and key login did not succeed, the prompt is written to your terminal and the run waits. A session with no terminal stops and tells you to run `ssh <host>` yourself.
+
+The command runs in that SSH session through `bash -lc`. On a cluster login node, put `qsub` or `sbatch` in the command when the site requires a batch job. The host needs `bash` and `tar`.
+
+Each call creates `~/.academic-harness/runs/ah-<id>` on the remote account, uploads `files_in`, runs the command there, copies `files_out` back, and removes that directory. Pass `remote_root` when home is too small (`/srv/scratch/<zid>` on Katana, `/scratch/<project>` or `/g/data/<project>` on Gadi, or `~/scratch`). The directory under that parent is still removed after the outputs are copied. If an output fails to copy, the directory is left in place and the result names it. The machine stays up. There is no API key and no entry in the spend ledger.
+
+The first connection sticks to one login node for the rest of the call, which matters when a hostname such as Katana or Gadi rotates across several machines. If that shared connection is refused, the next attempt holds the session with a remote `sleep`, and if that is refused too, each command opens its own SSH connection. A changed host key is never replaced automatically. An old server that only offers `ssh-rsa` (University of Sydney Artemis) is not given that algorithm for every host: the error shows the `~/.ssh/config` lines for that host alone.
+
+### University logins
+
+These are the SSH shapes behind the clusters checked for this tool. The tool does not special-case their hostnames. Put the destination in `host`, or as an alias in `~/.ssh/config`, and put heavy work in the command.
+
+| Cluster | How you log in | What the command should do | Where files go |
+|---|---|---|---|
+| UNSW Katana | `zID@katana.restech.unsw.edu.au` with your zPass. Off campus, connect the UNSW VPN first. The name reaches `katana1`, `katana2`, or `katana3`. Large copies use `kdm.restech.unsw.edu.au`. | Login nodes are for preparing jobs. Submit with PBS `qsub`. | Home is 10 GB. Scratch is `/srv/scratch/<zid>`. |
+| NCI Gadi | `user@gadi.nci.org.au` with your NCI password. Ten login nodes share that name. Public internet; no campus VPN. Large copies use `gadi-dm.nci.org.au`. | PBS `qsub`. Gadi also wants a `#PBS -l storage=` line and a project code. | Home is 10 GB. Use `/scratch/<project>` or `/g/data/<project>`. |
+| University of Sydney Artemis | `unikey@hpc.sydney.edu.au` with your UniKey password. Off campus, use the Sydney VPN or the jump host `jump.research.sydney.edu.au`. Artemis was scheduled to shut down on 29 August 2025; treat it as a legacy login. Newer SSH clients need `HostKeyAlgorithms +ssh-rsa` for this host only. | PBS `qsub`. | Ask the project for its scratch path and pass it as `remote_root`. |
+| University of Sydney Apollo | Web console at <https://gpu.sydney.edu.au/>, UniKey SSO, on the campus network or VPN. | Not an SSH destination. `ssh_run` cannot open it. | Scratch is allocated per project inside that console. |
+| Anywhere else | The string you would pass to `ssh`, including a `ProxyJump` that already lives in your config. | `qsub` on PBS, `sbatch` on Slurm. The flags belong in your command because each site's are different. | Default is home. Pass `remote_root` when the site's home quota is small. |
 
 ## Credentials
 
@@ -24,7 +49,7 @@ Pick by job shape: Runpod for a predictable pod and a curated GPU list; Modal fo
 
 `modal_run` also needs the Modal SDK, but no manual step is required: on first use it loads the SDK from the profile if present, otherwise installs a pinned copy into `$DSH_HOME/modal-sdk` (with pnpm's build-script policy pre-configured) and uses it immediately — no DSH restart. The first call therefore takes a few extra seconds while npm/pnpm fetches it.
 
-Set `ACADEMIC_HARNESS_MODAL_SKIP_INSTALL=1` to disable that managed install. If the SDK is unavailable, `modal_run` returns an `sdk_missing`/`sdk_install_failed` message with the manual command (`dsh plugin --profile <profile> add modal`, then restart); the other two tools remain available. Academic Harness also writes `allowBuilds: {cbor-extract: false, protobufjs: false}` into each profile that depends on it, so a manual profile install exits 0 under pnpm 11 instead of failing with `ERR_PNPM_IGNORED_BUILDS`.
+Set `ACADEMIC_HARNESS_MODAL_SKIP_INSTALL=1` to disable that managed install. If the SDK is unavailable, `modal_run` returns an `sdk_missing`/`sdk_install_failed` message with the manual command (`dsh plugin --profile <profile> add modal`, then restart); `ssh_run`, `runpod_run`, and `vastai_run` remain available. Academic Harness also writes `allowBuilds: {cbor-extract: false, protobufjs: false}` into each profile that depends on it, so a manual profile install exits 0 under pnpm 11 instead of failing with `ERR_PNPM_IGNORED_BUILDS`.
 
 Vast.ai requires an SSH key on the account **before** an instance exists. `vastai_run` handles that itself: it registers a temporary per-call key and removes it during teardown. Pass `ssh_key_path` to use an already-registered key instead.
 
@@ -65,9 +90,13 @@ On Vast.ai never copy to `/` or `/root` — it breaks SSH key permissions. The t
 
 ## Approval
 
+`ssh_run` asks on **every** call. The prompt names the host, the command time limit, and a preview of the command. It has no dollar figure.
+
 `modal_run`, `runpod_run` and `vastai_run` ask for approval on **every** call, because rented hardware bills by the hour. The prompt names the provider, the instance, the maximum command time, a cost ceiling taken from the instance catalog (`$/h` times the clamped timeout, not counting provisioning) and a preview of the command. Vast.ai is a marketplace, so its ceiling is known only when `max_price_dph` or `bid_price` is set; a pinned `offer_id` skips the price check, and the prompt says so. If the host has no approval channel, the call is denied.
 
 ## Spend cap and ledger
+
+`ssh_run` is outside this ledger.
 
 Every paid call is checked against a per-session cap, `COMPUTE_SESSION_CAP_USD` (default USD 10; see [Configuration](CONFIGURATION.md)), and written to one ledger shared by Modal, Runpod and Vast.ai, `$DSH_HOME/compute-ledger/spend.jsonl`. The ledger is append-only. A run writes an **intent** with its estimated ceiling before anything is rented, under a lock, so two sub-agents cannot both pass a cap that only one fits under; when the run ends, whatever happened, it writes a **settlement** with the actual cost. A session's spend is the settled costs plus the ceiling of any run that never settled, so a crash keeps counting.
 
@@ -97,7 +126,7 @@ Vast.ai placement is marketplace-driven: a host can be unreachable or disappear.
 
 ## Beyond the tools
 
-For anything beyond what the three tools cover — Serverless endpoints, Hub templates, direct volume/secret management, deployed apps, GPU availability, changing a bid — the agent loads the matching `runpod`/`modal`/`vastai` skill (`skills/runpod`, `skills/modal`, `skills/vastai`) and drives the provider CLIs directly via `bash`.
+`ssh_run` is the path for a host you already have. For anything beyond what the three rented-compute tools cover — Serverless endpoints, Hub templates, direct volume/secret management, deployed apps, GPU availability, changing a bid — the agent loads the matching `runpod`/`modal`/`vastai` skill (`skills/runpod`, `skills/modal`, `skills/vastai`) and drives the provider CLIs directly via `bash`.
 
 None of the CLIs ships inside this plugin's package, but the agent installs whichever it needs itself, user-locally and without root, per the steps baked into each skill:
 

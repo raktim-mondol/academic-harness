@@ -2,6 +2,17 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.57.0
+
+A command can run on a machine you already reach with ssh. The validated DeepSeek Harness host remains `0.2.3-alpha.4`. `engines.dsh` stays `>=0.2.1-rc.5 <0.3.0`. The host includes prereleases in that range.
+
+- **`ssh_run` follows the SSH shape of campus clusters.** UNSW Katana, NCI Gadi, and University of Sydney Artemis are password logins on a shared login name, with PBS `qsub` for real work and a small home directory. Artemis can require `ssh-rsa` for that host only, and Katana and Artemis need the campus VPN from off campus. University of Sydney Apollo is a web console, not an SSH host. A new host fingerprint is confirmed in the terminal. A changed host key is not replaced. `remote_root` selects scratch (`/srv/scratch/<zid>` on Katana, `/scratch/<project>` or `/g/data/<project>` on Gadi). The rented-compute tools are unchanged.
+- **`ssh_run` uses the machine you already SSH to.** Pass a config alias or `user@host` (a university server, NCI Gadi, or any other destination). The tool runs your `ssh` client with your config, keys, and agent, and shows a password or MFA prompt in your terminal when the server offers one. Each call uses a new directory under `~/.academic-harness/runs` and removes it after outputs are copied back. The machine stays up. Every call asks for approval and stays outside the rented-compute spend cap. `runpod_run`, `modal_run`, and `vastai_run` are unchanged.
+
+- **The launcher follows the newest published CLI.** `scripts/dsh-launch` compares npm's `latest`, `next`, and `alpha` tags and installs the greatest version. `latest` and `next` are still `0.2.2-rc.5`; `alpha` is `0.2.3-alpha.4`. Companion profile plugins are updated to that same version. Do not grant the exact-version exemption.
+- **Node 24.22.3 or newer.** This DSH release refuses earlier Node 24 and 26 builds. CI pins Node 24.23.0. The launcher installs that Node through nvm when the current one is older.
+- **`subagent_pro` and `subagent_vision` resolve the host package from the running profile**, then from the CLI's own install. The old lookup required `~/.dsh/profiles/package.json`, which this host does not create.
+
 ## 0.56.0
 
 A lookup for a machine-checked Lean formalization. PaperLib stays upstream.

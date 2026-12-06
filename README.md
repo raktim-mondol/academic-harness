@@ -1,7 +1,7 @@
 # Academic Harness
 
 [![verify](https://github.com/raktim-mondol/academic-harness/actions/workflows/verify.yml/badge.svg)](https://github.com/raktim-mondol/academic-harness/actions/workflows/verify.yml)
-![DeepSeek Harness 0.2.2](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2-5b7bd5)
+![DeepSeek Harness 0.2.3-alpha.4](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3--alpha.4-5b7bd5)
 ![Linux only](https://img.shields.io/badge/platform-Linux-2f855a)
 
 **A research workbench for DeepSeek Harness (DSH).** Academic Harness adds literature discovery, evidence-linked paper memory, scientific writing and review tools, research ledgers, and 794 bundled skills to the DSH web UI.
@@ -12,12 +12,14 @@ It installs as a DSH plugin and provides an **Academic Harness** preset. Its too
 
 ## Quick start
 
-Academic Harness requires **Linux** and **DeepSeek Harness >=0.2.1-rc.5 <0.3.0**. It is a Linux-only plugin: the npm package declares `"os": ["linux"]`, and Windows and macOS are not supported. See [installation requirements](docs/INSTALL.md#requirements) for validated versions and optional runtimes.
+Academic Harness requires **Linux**, **Node.js 24.22.3 or newer** (or 26.13.1 or newer), and **DeepSeek Harness >=0.2.1-rc.5 <0.3.0**. The validated host is **0.2.3-alpha.4**. It is a Linux-only plugin: the npm package declares `"os": ["linux"]`, and Windows and macOS are not supported. See [installation requirements](docs/INSTALL.md#requirements) for validated versions and optional runtimes.
 
 ```sh
-npm install -g @deepseek-ai/dsh@0.2.2-rc.5
+npm install -g @deepseek-ai/dsh@alpha
 dsh web
 ```
+
+`npm`'s `latest` tag can lag. `scripts/dsh-launch` installs the newest version among the `latest`, `next`, and `alpha` tags before it starts DSH, and updates the profile plugins that must match the CLI.
 
 In the web UI:
 
@@ -35,7 +37,7 @@ No API key is required to install or start; some connectors and compute services
 - **Investigate research questions:** run deep research, systematic reviews, meta-analyses, and hypothesis tournaments; follow the approval-gated research cycle from scope and prior art to review and export. [Research](docs/RESEARCH.md#guided-research-cycle)
 - **Write and revise:** use the LaTeX writing oracle, citation tools, manuscript reviews, and reviewer-response ledgers. `bestpaper-writing` drafts a CVPR, ICCV, or NeurIPS award-style paper from the claim, gap, method, and numbers the author supplies, and leaves `[TODO]` where a number or citation is missing. `sciwrite` reviews an existing scientific or engineering draft for clutter, verbs, paragraph structure, terminology, number consistency, and abstract structure. An author-approved outline can also carry a draft contract (literature searches, citation hints, figures, and section points) from the outline idea in [PaperOrchestra](https://github.com/google-research/paper-orchestra). [Award-paper drafting](docs/WRITING.md#award-paper-drafting) · [Writing review](docs/WRITING.md#writing-quality-review) · [Deep review](docs/PAPERS.md#deep-review)
 - **Keep work auditable:** record scoped experiment comparisons, repeated-seed summaries, and read-only branch views; attribute components with ablation; and trace figures back to their declared generating runs. [Analysis](docs/ANALYSIS.md) · [Provenance](docs/PROVENANCE.md) · [Workspace](docs/WORKSPACE.md)
-- **Extend your workflow:** use scientific data tools, specialist agents, bundled skills, and remote compute. [Scientific data](docs/SCIENCE-DATA.md) · [Agents](docs/AGENTS.md) · [Skills](docs/SKILLS.md) · [Compute](docs/COMPUTE.md)
+- **Extend your workflow:** use scientific data tools, specialist agents, bundled skills, and remote compute. `ssh_run` runs a command on a host you already reach with ssh, such as UNSW Katana or NCI Gadi. RunPod, Modal, and Vast.ai still rent a machine and shut it down when the command finishes. [Scientific data](docs/SCIENCE-DATA.md) · [Agents](docs/AGENTS.md) · [Skills](docs/SKILLS.md) · [Compute](docs/COMPUTE.md)
 
 The draft contract on an approved outline follows [PaperOrchestra](https://github.com/google-research/paper-orchestra). Academic Harness keeps that shape on `ah_plan` and runs the searches, sources, and figures with its own tools. The author approves the plan before any of that work starts. PaperOrchestra's code is not included in this plugin.
 

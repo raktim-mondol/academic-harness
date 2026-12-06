@@ -152,6 +152,7 @@ The diagrams in [Architecture](ARCHITECTURE.md) show how the bundle and preset r
 
 | Tool | Scope | What it does | Details |
 |---|---|---|---|
+| `ssh_run` | Every preset | Run a command on a host you already SSH to. Asks for approval on every call. The machine stays up | [Compute](COMPUTE.md) |
 | `modal_run` | Every preset | Offload a command to a Modal CPU/GPU instance; optional Volume; terminate when done. Asks for approval on every call | [Compute](COMPUTE.md) |
 | `runpod_run` | Every preset | Offload a command to a Runpod pod; optional network volume. Asks for approval on every call | [Compute](COMPUTE.md) |
 | `vastai_run` | Every preset | Rent the cheapest matching Vast.ai offer, run a command, destroy it; spot bids and volumes. Asks for approval on every call | [Compute](COMPUTE.md) |

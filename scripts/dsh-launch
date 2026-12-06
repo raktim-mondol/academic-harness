@@ -23,12 +23,46 @@ WEB_PORT="${DSH_WEB_PORT:-3080}"
 # Messages endpoint, which makes every chat turn fail before a tool is called.
 export DEEPSEEK_BASE_URL="https://api.deepseek.com/anthropic"
 
-if ! command -v dsh >/dev/null 2>&1; then
-  echo "dsh not found. Install with: npm install -g @deepseek-ai/dsh@latest" >&2
-  exit 127
+log() { echo "dsh-launch: $*" >&2; }
+
+# DSH 0.2.3 requires Node 24.22.3+ or 26.13.1+. The launcher's nvm default
+# is what `dsh` runs on, so an older default is moved forward before the CLI
+# is installed into that Node's prefix.
+node_is_new_enough() {
+  node -e 'const [M,m,p]=process.versions.node.split(".").map(Number); const ok=(M===24&&(m>22||(m===22&&p>=3)))||(M===26&&(m>13||(m===13&&p>=1)))||M>26; process.exit(ok?0:1)'
+}
+
+if ! node_is_new_enough; then
+  if ! type nvm >/dev/null 2>&1; then
+    echo "dsh-launch: Node $(node -v) is older than 24.22.3. Install Node 24.23.0 or newer." >&2
+    exit 1
+  fi
+  log "installing Node 24.23.0; this DSH release requires Node 24.22.3 or newer"
+  nvm install 24.23.0
+  nvm alias default 24.23.0
+  nvm use 24.23.0
+  if ! command -v pnpm >/dev/null 2>&1; then
+    corepack enable
+    corepack prepare pnpm@11.23.0 --activate
+  fi
 fi
 
-log() { echo "dsh-launch: $*" >&2; }
+# Newest published CLI among latest, next, and alpha. `latest` can lag.
+launch_dir="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+if [ -f "$launch_dir/sync-dsh.mjs" ]; then
+  if ! node "$launch_dir/sync-dsh.mjs"; then
+    if ! command -v dsh >/dev/null 2>&1; then
+      exit 1
+    fi
+    log "could not refresh dsh; continuing with $(dsh --version)"
+  fi
+  hash -r
+fi
+
+if ! command -v dsh >/dev/null 2>&1; then
+  echo "dsh not found. Install with: npm install -g @deepseek-ai/dsh@alpha" >&2
+  exit 127
+fi
 
 # PIDs listening on a TCP port (loopback or otherwise).
 pids_on_port() {

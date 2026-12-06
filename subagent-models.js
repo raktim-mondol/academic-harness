@@ -62,8 +62,9 @@
  * completion notice.
  */
 import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { appendNotebookEntryAt, notebookFile } from './notebook.js'
 import { getStoredKey } from './settings-keys.js'
 
@@ -100,10 +101,42 @@ const SPECS = {
 
 const TOOL_SUBAGENT = '@deepseek-ai/dsh-tool-subagent'
 
-/** Linked plugins resolve from their source tree; DSH's healed host packages live beside profiles. */
+/**
+ * Places a running DSH keeps host packages: the active profile, the directory
+ * beside profiles, and the CLI's own nested install. A linked plugin resolves
+ * from the source tree, which does not contain these.
+ */
+export function hostPackageRoots(home = process.env.DSH_HOME || join(homedir(), '.dsh'), argv = process.argv, execPath = process.execPath) {
+  const roots = []
+  const flag = argv.indexOf('--profile')
+  const profile = flag >= 0 ? argv[flag + 1] : ''
+  if (profile && !profile.startsWith('-')) roots.push(join(home, 'profiles', profile))
+  roots.push(join(home, 'profiles'))
+  roots.push(join(dirname(execPath), '..', 'lib', 'node_modules', '@deepseek-ai', 'dsh'))
+  return roots
+}
+
+/** Resolve a host package or subpath from the first root that can see it. */
+export function resolveFromHost(spec, roots = hostPackageRoots()) {
+  let missing = Object.assign(new Error(`Cannot find package '${spec}'`), { code: 'ERR_MODULE_NOT_FOUND' })
+  for (const dir of roots) {
+    const pkg = join(dir, 'package.json')
+    if (!existsSync(pkg)) continue
+    try {
+      return createRequire(pkg).resolve(spec)
+    } catch (error) {
+      if (error?.code === 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error
+      if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error
+      missing = error
+    }
+  }
+  throw missing
+}
+
+/** Linked plugins resolve from their source tree; the host package is resolved beside the running profile. */
 export function resolveHostToolSubagent(
   localResolve = () => import.meta.resolve(TOOL_SUBAGENT),
-  hostResolve = () => createRequire(join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'profiles', 'package.json')).resolve(TOOL_SUBAGENT),
+  hostResolve = () => resolveFromHost(TOOL_SUBAGENT),
 ) {
   try { return localResolve() } catch (error) {
     if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error

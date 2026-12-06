@@ -27,6 +27,20 @@ import {
 import { KEY_FIELDS } from '../settings-keys.js'
 import { resolveWorkspacePath } from '../workspace-path.js'
 import { tarDownloadDir, tarUploadDir } from '../ssh-client.js'
+import { applySshRun, clampSshTimeout, sshApprovalReason } from '../ssh-run.js'
+import {
+  classifySshFailure,
+  hostKeyChangedAdvice,
+  masterArgs,
+  parseRemoteRoot,
+  parseSshDestination,
+  reachAdvice,
+  remoteRunLogical,
+  remoteRunRelative,
+  sessionArgs,
+  shellPath,
+  sshCompatAdvice,
+} from '../ssh-user.js'
 import { patchAcademicHarnessProfiles, patchAllowBuilds } from '../pnpm-workspace.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -172,6 +186,62 @@ await check('all three tools register with distinct names and a required command
   assert.ok(modal.volume_name, 'modal_run exposes persistent volumes')
 })
 
+await check('ssh_run is a separate tool and does not take over the rented providers', async () => {
+  const tools = []
+  const ctx = { tools: { register: (tool) => tools.push(tool) } }
+  applySshRun(ctx)
+  assert.equal(tools.length, 1)
+  const tool = tools[0]
+  assert.equal(tool.name, 'ssh_run')
+  assert.ok(tool.parameters.required.includes('host'))
+  assert.ok(tool.parameters.required.includes('command'))
+  assert.equal(tool.parameters.properties.instance, undefined)
+  assert.ok(tool.parameters.properties.files_in && tool.parameters.properties.files_out)
+  assert.match(tool.description, /runpod_run/)
+  const banned = ['-i', 'IdentityFile', 'IdentitiesOnly', 'StrictHostKeyChecking', 'UserKnownHostsFile', 'GlobalKnownHostsFile']
+  const argv = [...masterArgs('gadi', '/tmp/ah-ssh-test/cm', true), ...sessionArgs('/tmp/ah-ssh-test/cm')]
+  for (const arg of argv) {
+    for (const flag of banned) assert.equal(arg === flag || arg.includes(flag), false, arg)
+  }
+  assert.equal(masterArgs('user@gadi.nci.org.au', '/tmp/ah-ssh-test/cm', false).at(-1), 'user@gadi.nci.org.au')
+  assert.equal(parseSshDestination(' user@gadi.nci.org.au '), 'user@gadi.nci.org.au')
+  assert.equal(parseSshDestination('user@[2001:db8::1]'), 'user@[2001:db8::1]')
+  for (const bad of ['-oProxyCommand=id', 'gadi;id', 'host *', 'user@', '@gadi', '', 'a b']) {
+    assert.throws(() => parseSshDestination(bad), /refusing|empty/, bad)
+  }
+  assert.equal(classifySshFailure('Permission denied (publickey,password,keyboard-interactive).').canPrompt, true)
+  assert.equal(classifySshFailure('Permission denied (publickey).').canPrompt, false)
+  assert.equal(classifySshFailure('Host key verification failed.').kind, 'host_key_unknown')
+  assert.equal(classifySshFailure('WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!').kind, 'host_key_changed')
+  assert.equal(classifySshFailure('Unable to negotiate with 1.2.3.4 port 22: no matching host key type found. Their offer: ssh-rsa').kind, 'ssh_compat')
+  assert.equal(remoteRunRelative('ah-0123abcd'), '.academic-harness/runs/ah-0123abcd')
+  assert.throws(() => remoteRunRelative('../etc'), /unexpected remote path/)
+  assert.equal(parseRemoteRoot(''), null)
+  assert.deepEqual(parseRemoteRoot('~/scratch'), { kind: 'home', rest: 'scratch' })
+  assert.deepEqual(parseRemoteRoot('/srv/scratch/z1234567'), { kind: 'abs', path: '/srv/scratch/z1234567' })
+  assert.throws(() => parseRemoteRoot('../scratch'), /refusing remote_root/)
+  assert.throws(() => parseRemoteRoot('$HOME/scratch'), /refusing remote_root/)
+  const scratch = remoteRunLogical('ah-0123abcd', parseRemoteRoot('/srv/scratch/z1234567'))
+  assert.equal(scratch, '/srv/scratch/z1234567/academic-harness/ah-0123abcd')
+  assert.equal(shellPath('.academic-harness/runs/ah-0123abcd'), '"$HOME/.academic-harness/runs/ah-0123abcd"')
+  assert.equal(shellPath(scratch), "'/srv/scratch/z1234567/academic-harness/ah-0123abcd'")
+  assert.match(hostKeyChangedAdvice('gadi', 'changed'), /known_hosts/)
+  assert.match(sshCompatAdvice('abcd1234@hpc.sydney.edu.au', 'old'), /Host hpc\.sydney\.edu\.au/)
+  assert.match(sshCompatAdvice('abcd1234@hpc.sydney.edu.au', 'old'), /that host only/)
+  assert.match(reachAdvice('z1234567@katana.restech.unsw.edu.au', 'timed out'), /VPN/)
+  assert.equal(masterArgs('gadi', '/tmp/ah-ssh-test/cm', true, { hold: true }).slice(-2).join(' '), 'sleep 600')
+  const rooted = await tool.execute({ host: 'gadi', command: 'true', remote_root: '../etc' }, { agent: { session: { header: { cwd: '/tmp' } } } })
+  assert.equal(rooted.error, 'invalid_path')
+  assert.equal(clampSshTimeout(999999), 3600)
+  assert.equal(clampSshTimeout(-5), 1)
+  assert.match(sshApprovalReason({ host: 'gadi', command: 'nvidia-smi', timeout_sec: 30 }), /gadi/)
+  assert.match(sshApprovalReason({ host: 'gadi', command: 'nvidia-smi' }), /nvidia-smi/)
+  assert.doesNotMatch(sshApprovalReason({ host: 'gadi', command: 'nvidia-smi' }), /\$/)
+  const refused = await tool.execute({ host: '-oProxyCommand=id', command: 'id' }, { agent: { session: { header: { cwd: '/tmp' } } } })
+  assert.equal(refused.error, 'invalid_host')
+  assert.equal(refused.spend, undefined)
+})
+
 await check('workspace paths reject the root, traversal, and symlink escapes', () => {
   const base = mkdtempSync(join(tmpdir(), 'ah-path-test-'))
   const ws = join(base, 'ws')
@@ -290,11 +360,12 @@ await check('package.json ships every compute module and exports the tools', () 
     'modal-run.js', 'modal-instances.js',
     'runpod-run.js', 'runpod-client.js', 'runpod-instances.js',
     'vastai-run.js', 'vastai-client.js', 'vastai-instances.js',
+    'ssh-run.js', 'ssh-user.js',
     'ssh-client.js', 'workspace-path.js', 'modal-runtime.js', 'pnpm-workspace.js',
   ]) {
     assert.ok(pkg.files.includes(file), `${file} missing from files[]`)
   }
-  for (const key of ['./modal-run', './runpod-run', './vastai-run', './ssh-client', './workspace-path', './modal-runtime', './pnpm-workspace']) {
+  for (const key of ['./modal-run', './runpod-run', './vastai-run', './ssh-run', './ssh-user', './ssh-client', './workspace-path', './modal-runtime', './pnpm-workspace']) {
     assert.ok(pkg.exports[key], `${key} missing from exports`)
   }
   assert.ok(pkg.peerDependencies.modal.startsWith('^0.11'), 'modal peer dependency is stale')

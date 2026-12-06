@@ -326,7 +326,7 @@ A full repository conversion is long (many `subagent` specialists plus independe
 
 **Trust.** A registry file can arrive inside a cloned folder, and mounting it runs a program, so an entry only starts after you approve that exact entry for that workspace. `register` and `approve` raise an approval prompt that lists the program, its arguments, its working directory and the environment variable names it will receive. Approvals are stored under `$DSH_HOME/paper-mcp/approvals.json`, outside the folder, and any change to the command, arguments, directory or env names asks again. Entries that are not approved show as `pending-approval` in `status` and are skipped at session start.
 
-Do not run `claude mcp add`. GPU papers use `runpod_run` / `modal_run` / `vastai_run` rather than a silent CPU fallback.
+Do not run `claude mcp add`. GPU papers use `runpod_run` / `modal_run` / `vastai_run` for a rented machine, or `ssh_run` when the user names their own SSH host.
 
 ## Scope summary
 

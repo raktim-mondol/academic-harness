@@ -80,6 +80,8 @@ The bundled launcher (`scripts/dsh-launch`, installed as `academic-harness`) for
 | `RUNPOD_API_KEY` | `runpod_run` | <https://console.runpod.io/user/settings> |
 | `VAST_API_KEY` | `vastai_run` | <https://cloud.vast.ai/manage-keys/> |
 
+`ssh_run` has no key here. It uses the OpenSSH client, `~/.ssh/config`, and your agent. See [Remote compute](COMPUTE.md#your-own-ssh).
+
 ### Hypothesis tournaments
 
 These are optional numbers, not credentials. An explicit argument to `coscientist start` always wins over the stored value.
@@ -113,7 +115,7 @@ Optional preference for `rebuttal`. It is read per call and applies to the next 
 
 ### Remote compute spend cap
 
-Optional preference for `modal_run`, `runpod_run` and `vastai_run`. It is read per call and applies to the next call with no restart.
+Optional preference for `modal_run`, `runpod_run` and `vastai_run`. `ssh_run` is not part of it. It is read per call and applies to the next call with no restart.
 
 | Field | Default | Meaning |
 |---|---|---|
@@ -223,5 +225,5 @@ The rest stay inside the package. The model finds them with `skill_search` (desc
 
 ## Credential fields in Settings
 
-API keys and tokens (39 fields, `SECRET_FIELDS` in `settings-keys.js`) are declared `role('secret')`. The host removes them from every client-facing settings snapshot, so a stored key is never sent to the browser; it reports a `secrets: [{ path, set }]` sidecar instead, and the Settings page shows "configured" from that. Tools still read the stored key in-process. Emails, model ids, endpoint URLs and preferences stay plain and show their stored values. `AH_SECRET_SETTINGS=0` restores plain fields. Checked against the host's redaction code on 0.2.1-rc.5 and 0.2.2-rc.5; the page itself has not yet been clicked through on a live host.
+API keys and tokens (39 fields, `SECRET_FIELDS` in `settings-keys.js`) are declared `role('secret')`. The host removes them from every client-facing settings snapshot, so a stored key is never sent to the browser; it reports a `secrets: [{ path, set }]` sidecar instead, and the Settings page shows "configured" from that. Tools still read the stored key in-process. Emails, model ids, endpoint URLs and preferences stay plain and show their stored values. `AH_SECRET_SETTINGS=0` restores plain fields. Checked against the host's redaction code on 0.2.1-rc.5, 0.2.2-rc.5, and 0.2.3-alpha.4; the page itself has not yet been clicked through on a live host.
 
