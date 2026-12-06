@@ -2,6 +2,12 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.60.2
+
+The capability map names `ssh_run` on the Remote compute branch.
+
+- **Capability map.** `ssh_run` sits with `modal_run`, `runpod_run`, and `vastai_run`. A host you already reach with ssh stays on the map beside the rented machines.
+
 ## 0.60.1
 
 The capability map names each life-science lookup, and the README records that the planned Claude Science folders are in the catalogue. The catalogue stays 807 skills.
