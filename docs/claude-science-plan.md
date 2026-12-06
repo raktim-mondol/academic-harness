@@ -13,7 +13,7 @@ The zips are Anthropic skill packages (`LicenseRef-Anthropic`). Do not copy thei
 5. Register the tool the same way as `cbioportal.js`: `package.json` `exports` and `files`, `presets/academic-harness/agent.cordis.yml`, and `cordis.patch.yml`.
 6. Add a node fixture that mocks `fetchJson`. Do not run Python.
 7. Update the README, `docs/README.md`, `docs/TOOLS.md`, and the guide that owns the tool (`docs/SEARCH.md`, `docs/SCIENCE-DATA.md`, or `docs/RESEARCH.md`).
-8. A new skill directory changes the catalogue count. Today it is **800**. Bump that number in `README.md`, `docs/README.md`, `docs/SKILLS.md`, `docs/ARCHITECTURE.md`, `docs/AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/legal/skill-licence-brief.md`, `docs/diagrams/capability-map.mmd`, `docs/diagrams/skills-map.mmd`, `docs/assets/diagrams/capability-map.svg`, `docs/assets/diagrams/skills-map.svg`, `scripts/test-phase7.mjs`, and `scripts/test-academic-harness.mjs`. Leave the historical "794" sentence in `docs/CHANGELOG.md`.
+8. A new skill directory changes the catalogue count. Today it is **803**. Bump that number in `README.md`, `docs/README.md`, `docs/SKILLS.md`, `docs/ARCHITECTURE.md`, `docs/AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/legal/skill-licence-brief.md`, `docs/diagrams/capability-map.mmd`, `docs/diagrams/skills-map.mmd`, `docs/assets/diagrams/capability-map.svg`, `docs/assets/diagrams/skills-map.svg`, `scripts/test-phase7.mjs`, and `scripts/test-academic-harness.mjs`. Leave the historical "794" sentence in `docs/CHANGELOG.md`.
 9. If the prompt or a core skill says ``load `skill-name` ``, run `node scripts/build-skills-core.mjs` so `skills-core.json` matches.
 10. Mark the folder done in the table below before asking to start the next one.
 
@@ -28,34 +28,15 @@ The zips are Anthropic skill packages (`LicenseRef-Anthropic`). Do not copy thei
 | Gene and protein lookup | `science_source` `resolve` now maps a UniProt accession to an Ensembl gene id and an NCBI GeneID. Europe PMC batch abstracts stayed on `pubmed_search` `lookup`. New tools: `ensembl` (lookup, cross-references, orthologs, sequence, region overlap, one variant consequence), `proteinatlas`, `interpro`, `quickgo`, `ols`, and `antibodyregistry`. MyGene and a bulk BioMart table were not added. Skill `gene-protein-lookup` is the call order. `literature_search` suggests the new tools from the wording. |
 | Gene regulation | Tools `jaspar` (motif search and one versioned matrix), `rfam` (one RNA family record; alignment and covariance model not downloaded), `ucsc` (sequence, chromosome sizes, filtered track names, a track slice), and `unibind` (datasets and hub sites in a window). UCSC coordinates are 0-based and half-open. No hg19 UniBind hub. Skill `gene-regulation` is the call order. `literature_search` suggests the four tools from the wording. |
 | Human genetics | Tools `gnomad` (variant, rsID search, gene list, constraint), `gwascatalog`, `clingen`, `finngen` (r12), and `bbj`. A gnomAD count is not a clinical classification. Skill `human-genetics` is the call order. `literature_search` suggests `gnomad` for a population allele frequency. |
+| Omics datasets | Tools `geo` (series search and one series; files are links), `arrayexpress` (search, experiment, file links, capped sample sheet), `pride` (search, project, partial protein index, PAD proteins), `metabolights` (capped accession list, study, file names), and `mgnify` (one page of studies, one study, one page of analyses). A hit is a dataset record, not a paper. Expression matrices, spectra, and reads are not downloaded. Skill `omics-datasets` is the call order. `literature_search` suggests the named archive, and `geo` for a deposited omics dataset. |
+| Pathways | Tools `reactome` (Analysis Service over-representation; p-values are Reactome's), `stringdb` (STRING 12.0 map, network, homology, best homologue), `intact` (interactor counts, one page of evidence, one interaction), and `complexportal` (participant search, complex record). A STRING score is not an IntAct interaction. KEGG is not included. The Reactome gene-set file is not downloaded, and an IntAct hub is not expanded. Skill `pathways` is the call order. |
+| Protein design | Skill `protein-design` only. It names [ProteinMPNN](https://github.com/dauparas/ProteinMPNN), [LigandMPNN](https://github.com/dauparas/LigandMPNN), and SolubleMPNN (soluble-trained weights in those projects) and the structure file and chain they take. No tool, no weights, and no design run. A pathogen protein, a toxin, or a biosecurity bypass is out of scope. |
 
 ## Still to do
 
 Do these in order.
 
-### 1. Omics datasets
-
-Zip: `claude-science/Omics datasets-v18.zip`. Skill name: `sci-bio-omics-datasets`.
-
-Services to add: NCBI GEO, ArrayExpress, PRIDE, MetaboLights, MGnify. `dataset_search` is DataCite, Zenodo, and Figshare, not these archives. A GEO or PRIDE hit should stay a dataset record, not a paper.
-
-Skill: `omics-datasets`. Suggest the new tool from `literature_search` when the query asks for a deposited omics dataset.
-
-### 2. Pathways
-
-Zip: `claude-science/Pathways-v18.zip`. Skill name: `sci-bio-pathways`.
-
-Services to add: Reactome, STRING, IntAct, Complex Portal. None are `science_source` adapters.
-
-Skill: `pathways`.
-
-### 3. Protein design
-
-Zip: `claude-science/Protein design-v16.zip`. Skill name: `sci-biochem-protein-design`.
-
-This zip is documentation for ProteinMPNN, LigandMPNN, and SolubleMPNN, not a database client. Do not vendor model weights. A skill may name the public repositories and the inputs they take (a structure file, a chain). Do not add a design pipeline for a pathogen, a toxin, or a way around a biosecurity check. If the only missing piece is that warning plus pointers, the skill is enough and no tool is required.
-
-### 4. Protein structure
+### 1. Protein structure
 
 Zip: `claude-science/Protein structure-v20.zip`. Skill name: `sci-biochem-protein-structure`.
 
@@ -67,7 +48,7 @@ Zip: `claude-science/Protein structure-v20.zip`. Skill name: `sci-biochem-protei
 
 Skill: `protein-structure`. Local geometry stays `structure_toolkit`.
 
-### 5. Single cell
+### 2. Single cell
 
 Zip: `claude-science/Single cell-v19.zip`. Skill name: `sci-bio-single-cell`.
 
@@ -75,7 +56,7 @@ Services: CELLxGENE CellGuide, GTEx portal, scvi-tools. CellGuide and GTEx are w
 
 Skill: `single-cell`.
 
-### 6. Small molecules
+### 3. Small molecules
 
 Zip: `claude-science/Small molecules-v20.zip`. Skill name: `sci-chem-small-molecules`.
 

@@ -2,6 +2,14 @@
 
 Release notes for Academic Harness. For releases before 0.18.0, see the [GitHub releases](https://github.com/raktim-mondol/academic-harness/releases).
 
+## 0.59.0
+
+Deposited omics archives, pathway and interaction lookups, and a protein-design pointer. The Claude Science zips are not vendored. The catalogue is 803 skills.
+
+- **Omics datasets.** `geo`, `arrayexpress`, `pride`, `metabolights`, and `mgnify` read deposited studies. A hit is a dataset record, not a paper. Expression matrices, spectra, and reads are not downloaded. `dataset_search` remains DataCite, Zenodo, and Figshare. The `omics-datasets` skill is the order of calls.
+- **Pathways.** `reactome` reads Reactome's own over-representation statistics. `stringdb` reads STRING 12.0 associations. `intact` reads one page of curated evidence. `complexportal` reads a complex and its stoichiometry. A STRING score is not an IntAct interaction. KEGG is not included. The `pathways` skill is the order of calls.
+- **Protein design.** The `protein-design` skill names ProteinMPNN, LigandMPNN, and SolubleMPNN and the structure file and chain they take. Weights are not vendored and the models are not run here. A pathogen protein, a toxin, or a way around a biosecurity check is out of scope.
+
 ## 0.58.0
 
 Life-science lookups from the Claude Science folders, written as Academic Harness tools. The skill zips are not vendored. The catalogue is 800 skills.

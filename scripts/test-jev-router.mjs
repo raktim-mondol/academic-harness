@@ -221,6 +221,12 @@ const fresh = () => { resetJevForTests(); resetLimitersForTests(); calls.length 
   assert.ok(sites.suggested_tools.some((item) => item.tool === 'unibind'))
   const freq = await routeSources('gnomAD allele frequency of rs7903146', undefined, { mode: 'rules' })
   assert.deepEqual(freq.suggested_tools.map((item) => item.tool), ['gnomad'])
+  const omics = await routeSources('deposited omics dataset of pancreas RNA-seq', undefined, { mode: 'rules' })
+  assert.deepEqual(omics.suggested_tools.map((item) => item.tool), ['geo'])
+  const prideProject = await routeSources('PRIDE proteomics dataset for TP53', undefined, { mode: 'rules' })
+  assert.ok(prideProject.suggested_tools.some((item) => item.tool === 'pride'))
+  const pathway = await routeSources('Reactome pathway enrichment for TP53', undefined, { mode: 'rules' })
+  assert.ok(pathway.suggested_tools.some((item) => item.tool === 'reactome'))
   // no key: rules, no request
   delete process.env.TYPESAFE_API_KEY
   const nokey = await routeSources('malaria treatment outcomes', undefined)

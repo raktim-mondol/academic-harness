@@ -141,6 +141,15 @@ The diagrams in [Architecture](ARCHITECTURE.md) show how the bundle and preset r
 | `clingen` | Academic Harness preset | ClinGen validity, dosage, actionability, and variant classifications | [Research](RESEARCH.md#human-genetics) |
 | `finngen` | Academic Harness preset | FinnGen r12 variant and gene associations | [Research](RESEARCH.md#human-genetics) |
 | `bbj` | Academic Harness preset | BioBank Japan variant associations | [Research](RESEARCH.md#human-genetics) |
+| `geo` | Academic Harness preset | GEO series search and one series record. A hit is a dataset, not a paper | [Research](RESEARCH.md#omics-datasets) |
+| `arrayexpress` | Academic Harness preset | ArrayExpress experiment, file links, and a capped sample sheet | [Research](RESEARCH.md#omics-datasets) |
+| `pride` | Academic Harness preset | PRIDE project search, one project, and the partial protein index | [Research](RESEARCH.md#omics-datasets) |
+| `metabolights` | Academic Harness preset | MetaboLights accession list, one study, and file names | [Research](RESEARCH.md#omics-datasets) |
+| `mgnify` | Academic Harness preset | MGnify study search, one study, and one page of analyses | [Research](RESEARCH.md#omics-datasets) |
+| `reactome` | Academic Harness preset | Reactome pathway over-representation. The statistics are Reactome's | [Research](RESEARCH.md#pathways) |
+| `stringdb` | Academic Harness preset | STRING 12.0 mapping, association network, and homology | [Research](RESEARCH.md#pathways) |
+| `intact` | Academic Harness preset | One page of IntAct interaction evidence or one interaction | [Research](RESEARCH.md#pathways) |
+| `complexportal` | Academic Harness preset | Complex Portal search and one complex with stoichiometry | [Research](RESEARCH.md#pathways) |
 | `dataset_search` | Academic Harness preset | DataCite dataset discovery; Zenodo/Figshare file listings | [Research](RESEARCH.md#datasets-and-policy) |
 | `journal_policy` | Academic Harness preset | DOAJ + Sherpa Romeo OA and self-archiving policy | [Research](RESEARCH.md#datasets-and-policy) |
 | `funder_policy` | Academic Harness preset | OpenAlex funder identity + Sherpa Juliet OA policy | [Research](RESEARCH.md#datasets-and-policy) |

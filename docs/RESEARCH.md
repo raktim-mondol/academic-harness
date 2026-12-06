@@ -383,6 +383,29 @@ Germline frequency and curated classifications are separate from a tumor cohort.
 - `finngen` — FinnGen release 12 associations for a variant or a gene.
 - `bbj` — BioBank Japan associations for a variant. A FinnGen beta is not a BioBank Japan beta.
 
+## Omics datasets
+
+Deposited expression, proteomics, metabolomics, and metagenome archives are separate from DataCite. `dataset_search` still covers DataCite, Zenodo, and Figshare. The `omics-datasets` skill is the order of calls. A hit from any of these tools is a dataset record, not a paper. Expression matrices, spectra, raw files, and reads are not downloaded.
+
+- `geo` — NCBI Gene Expression Omnibus series. `search` runs an E-utilities term on `db=gds`; include `gse[ETYP]` to keep series. `series` reads one to three GSE accessions, including platforms, PubMed ids, and supplementary-file links. `include_samples` adds brief sample headers, capped at 30. A SuperSeries repeats its SubSeries samples.
+- `arrayexpress` — BioStudies records for ArrayExpress. `search` filters by text, organism, study type, technology, or release date and returns at most 25 accessions. A facet must be ArrayExpress's own term. `experiment` reads one accession. `files` lists links. `samples` reads a sample sheet under 1 MB. A row is a file or a channel, not a donor.
+- `pride` — PRIDE Archive, CC0. `search` uses keyword and exact organism, instrument, or disease facets. `project` reads PXD and PAD accessions. `protein` lists mass-spectrometry projects in the identification index for one UniProt accession. That index does not cover every project. `proteins` lists proteins for one PAD project.
+- `metabolights` — public MetaboLights studies. There is no keyword search. `list` returns a capped page of accessions and the full count. `study` reads up to three MTBLS accessions. `files` lists file names. A file count is not a count of runs when a run is a folder.
+- `mgnify` — MGnify studies. `search` takes exactly one of `query` or `biome_lineage` and returns one page of at most 25 studies. `study` reads up to three MGYS accessions. `analyses` is one page of pipeline runs, not the reads.
+
+## Pathways
+
+Pathway membership, functional associations, curated interactions, and macromolecular complexes are separate lookups. The `pathways` skill is the order of calls. KEGG is not included.
+
+- `reactome` — Reactome Analysis Service. `pathways` submits up to 30 gene symbols, human by default (taxon 9606), and returns at most 25 pathways ranked by Reactome's entity p-value. Those p-values and FDRs are Reactome's. Projection is on, so `entities_found` is not a count of the submitted symbols. The page is not every pathway in the hierarchy. The gene-set file is not downloaded.
+- `stringdb` — STRING release 12.0. `map` reports which symbols mapped. `network` returns edges at or above `required_score`, default 700. `homology` returns bitscores among a small set. `homologs` returns the best hit in another species. Read `unmapped` first. A score is not an IntAct interaction. An absent homology pair is not a bitscore of zero. Network images are not downloaded.
+- `intact` — curated molecular interactions. `interactor` returns counts. `interactions` returns one page at or above an MI score of 0.45. `details` reads one interaction. A row is one piece of evidence. `negative` true means the paper reports no interaction. A hub is not downloaded in full, and partners are not expanded.
+- `complexportal` — macromolecular complexes. `search` matches one participant accession and returns one page. `complex` reads up to three CPX accessions, including stoichiometry. `predicted_complex` true is not a curated complex. A complex is not an IntAct binary interaction.
+
+## Protein design
+
+ProteinMPNN, LigandMPNN, and SolubleMPNN are public inverse-folding projects. The `protein-design` skill names their repositories and the structure file and chain they take. There is no tool, no vendored weights, and no design run. A pathogen protein, a toxin, or a way around a biosecurity check is out of scope. An existing PDB or AlphaFold entry stays on `science_source`. An AlphaFold model is a prediction.
+
 ## Datasets and policy
 
 - **`dataset_search`** — DataCite dataset discovery (`query`, `repository`, `year`, cursor paging) with DOI, title, creators, publisher, version, license, and landing URL. `get` reads one DOI; `files` lists file names/sizes/download URLs for Zenodo and Figshare DOIs and returns the landing URL for other repositories. Free, keyless, and no downloads. Optional `ZENODO_API_KEY`, `FIGSHARE_API_KEY`, and `DATACITE_API_KEY` are sent as auth headers when set (public data works without them).

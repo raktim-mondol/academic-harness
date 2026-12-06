@@ -793,6 +793,32 @@
           - id: bbj
             name: academic-harness/bbj
 
+          # Deposited omics archives. A hit is a dataset record, not a paper.
+          # Files are links. See geo.js, arrayexpress.js, pride.js, metabolights.js,
+          # mgnify.js, and skills/omics-datasets.
+          - id: geo
+            name: academic-harness/geo
+          - id: arrayexpress
+            name: academic-harness/arrayexpress
+          - id: pride
+            name: academic-harness/pride
+          - id: metabolights
+            name: academic-harness/metabolights
+          - id: mgnify
+            name: academic-harness/mgnify
+
+          # Pathways, associations, curated interactions, and complexes. Keyless.
+          # A STRING score is not an IntAct interaction. KEGG is not included.
+          # See reactome.js, stringdb.js, intact.js, complexportal.js, and skills/pathways.
+          - id: reactome
+            name: academic-harness/reactome
+          - id: stringdb
+            name: academic-harness/stringdb
+          - id: intact
+            name: academic-harness/intact
+          - id: complexportal
+            name: academic-harness/complexportal
+
           # Datasets and venue policy (Phase 5): DataCite dataset discovery with Zenodo/
           # Figshare file listings, and DOAJ + Sherpa Romeo OA policy. Both free; Sherpa
           # needs SHERPA_ROMERO_API_KEY for the policy half. See dataset-search.js and
